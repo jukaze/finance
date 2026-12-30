@@ -1,0 +1,215 @@
+name: Release APK & Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "financas-ci-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages:
+    name: Hospedar versão Web (GitHub Pages)
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar arquivos estáticos do site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html CHANGELOG.md LICENSE _site/
+          touch _site/.nojekyll
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato do Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-and-release-apk:
+    name: Compilar e publicar APK (GitHub Releases)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar utilitários básicos
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl unzip zip tar ca-certificates openssl
+
+      - name: Configurar JDK 17 (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache do Android SDK
+        uses: actions/cache@v4
+        with:
+          path: .build/android-sdk
+          key: android-sdk-35-bt35.0.0-${{ hashFiles('Makefile') }}
+
+      - name: Ler versão do projeto
+        id: meta
+        run: |
+          VERSION_NAME="$(awk -F':=' '/^VERSION_NAME/{gsub(/[[:space:]]/, "", $2); print $2}' Makefile)"
+          if [ -z "$VERSION_NAME" ]; then
+            echo "Erro: VERSION_NAME não encontrado no Makefile." >&2
+            exit 1
+          fi
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+          else
+            TAG_NAME="v${VERSION_NAME}"
+          fi
+          echo "version=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Versão detectada: ${VERSION_NAME} (tag: ${TAG_NAME})"
+
+      - name: Instalar Android SDK 35
+        env:
+          JDK_DIR: ${{ env.JAVA_HOME }}
+        run: make init-dirs install-sdk JDK_DIR="$JAVA_HOME"
+
+      - name: Preparar keystore, compilar e assinar APK release
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p .build/out
+          KS_PATH="$(pwd)/.build/release.keystore"
+          rm -f "$KS_PATH"
+
+          if [ -n "${ANDROID_KEYSTORE_BASE64}" ]; then
+            echo "==> Usando keystore persistente definida nos Secrets do repositório."
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | tr -d '\n\r ' | base64 --decode > "$KS_PATH"
+
+            EFFECTIVE_STORE_PASS="${ANDROID_KEYSTORE_PASSWORD}"
+            EFFECTIVE_KEY_PASS="${ANDROID_KEY_PASSWORD:-$EFFECTIVE_STORE_PASS}"
+            EFFECTIVE_ALIAS="${ANDROID_KEY_ALIAS:-financas}"
+
+            if [ -z "$EFFECTIVE_STORE_PASS" ] || [ ${#EFFECTIVE_STORE_PASS} -lt 6 ]; then
+              echo "Erro: o secret ANDROID_KEYSTORE_PASSWORD deve estar definido e ter pelo menos 6 caracteres." >&2
+              exit 1
+            fi
+            if [ -z "$EFFECTIVE_KEY_PASS" ] || [ ${#EFFECTIVE_KEY_PASS} -lt 6 ]; then
+              echo "Erro: o secret ANDROID_KEY_PASSWORD (ou ANDROID_KEYSTORE_PASSWORD) deve ter pelo menos 6 caracteres." >&2
+              exit 1
+            fi
+          else
+            echo "==> Nenhum secret ANDROID_KEYSTORE_BASE64 configurado; gerando keystore temporária válida."
+            EFFECTIVE_ALIAS="${ANDROID_KEY_ALIAS:-financas-release}"
+
+            # Garante senha sempre >= 6 caracteres para evitar:
+            # keytool error: java.lang.Exception: Key password must be at least 6 characters
+            if [ -n "${ANDROID_KEYSTORE_PASSWORD}" ] && [ ${#ANDROID_KEYSTORE_PASSWORD} -ge 6 ]; then
+              EFFECTIVE_STORE_PASS="${ANDROID_KEYSTORE_PASSWORD}"
+            else
+              if [ -n "${ANDROID_KEYSTORE_PASSWORD}" ]; then
+                echo "::warning::ANDROID_KEYSTORE_PASSWORD tem menos de 6 caracteres; usando senha segura temporária gerada automaticamente."
+              fi
+              EFFECTIVE_STORE_PASS="$(openssl rand -hex 16)"
+              echo "::add-mask::${EFFECTIVE_STORE_PASS}"
+            fi
+
+            if [ -n "${ANDROID_KEY_PASSWORD}" ] && [ ${#ANDROID_KEY_PASSWORD} -ge 6 ]; then
+              EFFECTIVE_KEY_PASS="${ANDROID_KEY_PASSWORD}"
+            else
+              if [ -n "${ANDROID_KEY_PASSWORD}" ]; then
+                echo "::warning::ANDROID_KEY_PASSWORD tem menos de 6 caracteres; reutilizando a senha da keystore."
+              fi
+              EFFECTIVE_KEY_PASS="${EFFECTIVE_STORE_PASS}"
+            fi
+
+            STORE_PASS="${EFFECTIVE_STORE_PASS}" KEY_PASS="${EFFECTIVE_KEY_PASS}" \
+              "$JAVA_HOME/bin/keytool" -genkeypair \
+              -keystore "$KS_PATH" \
+              -storepass:env STORE_PASS \
+              -keypass:env KEY_PASS \
+              -alias "$EFFECTIVE_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Financas Release,O=Financas,C=BR"
+          fi
+
+          STORE_PASS="${EFFECTIVE_STORE_PASS}" \
+          KEY_PASS="${EFFECTIVE_KEY_PASS}" \
+          make release \
+            JDK_DIR="$JAVA_HOME" \
+            KEYSTORE="$KS_PATH" \
+            KEY_ALIAS="$EFFECTIVE_ALIAS"
+
+          OUT_APK=".build/out/financas-v${{ steps.meta.outputs.version }}.apk"
+          cp .build/out/financas-release.apk "$OUT_APK"
+          sha256sum "$OUT_APK" > "${OUT_APK}.sha256"
+          ls -lh "$OUT_APK" "${OUT_APK}.sha256"
+
+      - name: Extrair notas da versão do CHANGELOG.md
+        id: notes
+        run: |
+          python3 - "${{ steps.meta.outputs.version }}" > release_notes.md <<'PY'
+          import re, sys
+
+          version = sys.argv[1]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          pattern = rf"(^##\s+{re.escape(version)}\b.*?)(?=^##\s+|\Z)"
+          m = re.search(pattern, text, flags=re.M | re.S)
+          if m:
+              body = m.group(1).strip()
+          else:
+              body = f"## {version}\n\nCompilação automática do APK Android e publicação do Finanças."
+
+          print(body)
+          print("")
+          print("---")
+          print("Instale o arquivo `.apk` no Android 8.0 (API 26) ou superior.")
+          print("Verifique a integridade com o arquivo `.sha256` anexo.")
+          PY
+
+      - name: Enviar APK como artefato do workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: financas-v${{ steps.meta.outputs.version }}-apk
+          path: |
+            .build/out/financas-v${{ steps.meta.outputs.version }}.apk
+            .build/out/financas-v${{ steps.meta.outputs.version }}.apk.sha256
+
+      - name: Publicar APK na GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Finanças ${{ steps.meta.outputs.tag }}
+          body_path: release_notes.md
+          make_latest: "true"
+          files: |
+            .build/out/financas-v${{ steps.meta.outputs.version }}.apk
+            .build/out/financas-v${{ steps.meta.outputs.version }}.apk.sha256
+
+      - name: Limpar keystore temporária
+        if: always()
+        run: rm -f .build/release.keystore release_notes.md
