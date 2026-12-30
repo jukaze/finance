@@ -23,8 +23,8 @@ ADB               := $(ANDROID_HOME)/platform-tools/adb
 COMPILE_SDK       := 35
 MIN_SDK           := 26
 TARGET_SDK        := 35
-VERSION_CODE      := 30102
-VERSION_NAME      := 3.1.2
+VERSION_CODE      := 30103
+VERSION_NAME      := 3.1.3
 BUILD_TOOLS       := 35.0.0
 
 BUILD_TOOLS_DIR   := $(ANDROID_HOME)/build-tools/$(BUILD_TOOLS)
@@ -149,16 +149,23 @@ define write_res
 		'    android:height="108dp"' \
 		'    android:viewportWidth="512"' \
 		'    android:viewportHeight="512">' \
-		'    <path android:pathData="M112,0L400,0A112,112 0 0 1 512,112L512,400A112,112 0 0 1 400,512L112,512A112,112 0 0 1 0,400L0,112A112,112 0 0 1 112,0z">' \
-		'        <aapt:attr name="android:fillColor">' \
+		'    <path android:pathData="M112,0L400,0A112,112 0 0 1 512,112L512,400A112,112 0 0 1 400,512L112,512A112,112 0 0 1 0,400L0,112A112,112 0 0 1 112,0z" android:fillColor="#FF19181A" />' \
+		'    <path android:pathData="M256,108L256,404" android:strokeWidth="38" android:strokeLineCap="round" android:strokeLineJoin="round">' \
+		'        <aapt:attr name="android:strokeColor">' \
 		'            <gradient android:startX="0" android:startY="0" android:endX="512" android:endY="512" android:type="linear">' \
 		'                <item android:offset="0" android:color="#FFFFD866" />' \
 		'                <item android:offset="1" android:color="#FFFC9867" />' \
 		'            </gradient>' \
 		'        </aapt:attr>' \
 		'    </path>' \
-		'    <path android:pathData="M256,108L256,404" android:strokeColor="#FF19181A" android:strokeWidth="38" android:strokeLineCap="round" android:strokeLineJoin="round" />' \
-		'    <path android:pathData="M332,162H214a52,52 0 0,0 0,104h84a52,52 0 0,1 0,104H174" android:strokeColor="#FF19181A" android:strokeWidth="38" android:strokeLineCap="round" android:strokeLineJoin="round" />' \
+		'    <path android:pathData="M332,162H214a52,52 0 0,0 0,104h84a52,52 0 0,1 0,104H174" android:strokeWidth="38" android:strokeLineCap="round" android:strokeLineJoin="round">' \
+		'        <aapt:attr name="android:strokeColor">' \
+		'            <gradient android:startX="0" android:startY="0" android:endX="512" android:endY="512" android:type="linear">' \
+		'                <item android:offset="0" android:color="#FFFFD866" />' \
+		'                <item android:offset="1" android:color="#FFFC9867" />' \
+		'            </gradient>' \
+		'        </aapt:attr>' \
+		'    </path>' \
 		'</vector>' \
 		> "$(1)/drawable/ic_launcher.xml"
 	@printf '%s\n' \

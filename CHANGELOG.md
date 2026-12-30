@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.3 - 2026-12-30 - 19:12: 3 mudanças
+
+- Inversão das cores da logo (Web, Favicon e Android)
+  - Fundo da logo alterado para `#19181A` na barra lateral (Web e Android), no favicon SVG e no ícone adaptativo `ic_launcher.xml`
+  - Símbolo em primeiro plano alterado para o gradiente amarelo-coral (`#FFD866` para `#FC9867`) mantendo traço vetorial idêntico entre Web e Android
+- Erros/bugs corrigidos nesta versão: 0
+  - Atualização visual sincronizada em todas as plataformas
+
 ## 3.1.2 - 2026-12-29 - 14:50: 4 mudanças
 
 - Centralização dos cartões iniciais da Retrospectiva

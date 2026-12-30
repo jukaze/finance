@@ -9,7 +9,7 @@
   <meta property="og:description" content="Controle financeiro pessoal offline com lançamentos, cartão de crédito, mensalidades e retrospectiva." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" id="metaThemeColor" content="#2d2a2e" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffd866'/%3E%3Cstop offset='100%25' stop-color='%23fc9867'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%2319181a' stroke-width='38' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M256 108v296'/%3E%3Cpath d='M332 162H214a52 52 0 0 0 0 104h84a52 52 0 0 1 0 104H174'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='512' y2='512' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23ffd866'/%3E%3Cstop offset='100%25' stop-color='%23fc9867'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%2319181a'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='38' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M256 108v296'/%3E%3Cpath d='M332 162H214a52 52 0 0 0 0 104h84a52 52 0 0 1 0 104H174'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #221f22;
@@ -176,8 +176,9 @@
       flex-shrink: 0;
       display: grid;
       place-items: center;
-      background: linear-gradient(135deg, #ffd866, #fc9867);
-      color: #19181a;
+      background: #19181a;
+      border: 1px solid var(--border);
+      color: #ffd866;
       box-shadow: var(--shadow-sm);
     }
     .brand-title-wrap { display: flex; flex-direction: column; min-width: 0; }
@@ -1407,11 +1408,11 @@
       <div class="sidebar-brand">
         <div class="brand-left">
           <div class="brand-logo" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#brandLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="brandLogoGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffd866"/><stop offset="100%" stop-color="#fc9867"/></linearGradient></defs><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           </div>
           <div class="brand-title-wrap">
             <span class="brand-title">Finanças</span>
-            <span class="brand-version">v3.1.2</span>
+            <span class="brand-version">v3.1.3</span>
           </div>
         </div>
         <button type="button" class="sidebar-close" id="btnCloseSidebar" aria-label="Fechar menu"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -1877,7 +1878,7 @@
               <div class="card-title">Histórico de Alterações (CHANGELOG.md)</div>
               <div class="card-subtitle">Registro sincronizado entre Android e Web</div>
             </div>
-            <span class="badge purple">v3.1.2</span>
+            <span class="badge purple">v3.1.3</span>
           </div>
           <div class="changelog-box" id="changelogContainer"></div>
         </section>
@@ -2083,7 +2084,7 @@
       </main>
 
       <footer class="footer-bar">
-        <span>Finanças v3.1.2 · Tema Monokai Pro</span>
+        <span>Finanças v3.1.3 · Tema Monokai Pro</span>
         <span>Armazenamento local offline</span>
       </footer>
     </div>
@@ -2098,7 +2099,7 @@
     <div class="modal-dialog wide">
       <div class="modal-header">
         <div>
-          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.1.2</div>
+          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.1.3</div>
           <div class="card-subtitle">Controle financeiro pessoal, offline e unificado no tema Monokai Pro</div>
         </div>
         <button type="button" class="modal-close" data-close="welcomeModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2551,7 +2552,7 @@
   (function () {
     "use strict";
 
-    const APP_VERSION = "3.1.2";
+    const APP_VERSION = "3.1.3";
     const STORAGE_KEY = "financas_data_v3";
     const WELCOME_KEY = "financas_welcome_seen_v2";
     const PAGE_SIZE = 15;
@@ -2569,6 +2570,14 @@
 
     const CHANGELOG_MD = [
       "# Changelog",
+      "",
+      "## 3.1.3 - 2026-12-30 - 19:12: 3 mudanças",
+      "",
+      "- Inversão das cores da logo (Web, Favicon e Android)",
+      "  - Fundo da logo alterado para `#19181A` na barra lateral (Web e Android), no favicon SVG e no ícone adaptativo `ic_launcher.xml`",
+      "  - Símbolo em primeiro plano alterado para o gradiente amarelo-coral (`#FFD866` para `#FC9867`) mantendo traço vetorial idêntico entre Web e Android",
+      "- Erros/bugs corrigidos nesta versão: 0",
+      "  - Atualização visual sincronizada em todas as plataformas",
       "",
       "## 3.1.2 - 2026-12-29 - 14:50: 4 mudanças",
       "",

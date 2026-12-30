@@ -104,7 +104,7 @@ import java.util.Set;
 
 public class Financas extends Activity {
 
-    public static final String APP_VERSION = "3.1.2";
+    public static final String APP_VERSION = "3.1.3";
     public static final String PREFS_NAME = "financas_prefs";
     public static final String DATA_FILE = "financas_data.json";
     public static final String NOTIF_CHANNEL_ID = "financas_reminders";
@@ -136,6 +136,12 @@ public class Financas extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 3.1.3 - 2026-12-30 - 19:12: 3 mudanças\n\n" +
+        "- Inversão das cores da logo (Web, Favicon e Android)\n" +
+        "  - Fundo da logo alterado para `#19181A` na barra lateral (Web e Android), no favicon SVG e no ícone adaptativo `ic_launcher.xml`\n" +
+        "  - Símbolo em primeiro plano alterado para o gradiente amarelo-coral (`#FFD866` para `#FC9867`) mantendo traço vetorial idêntico entre Web e Android\n" +
+        "- Erros/bugs corrigidos nesta versão: 0\n" +
+        "  - Atualização visual sincronizada em todas as plataformas\n\n" +
         "## 3.1.2 - 2026-12-29 - 14:50: 4 mudanças\n\n" +
         "- Centralização dos cartões iniciais da Retrospectiva\n" +
         "  - Cartões de Receitas, Despesas e Saldo Líquido na primeira etapa da Retrospectiva agora ficam centralizados horizontalmente e com alinhamento interno simétrico\n" +
@@ -1337,15 +1343,36 @@ public class Financas extends Activity {
         brand.setGravity(Gravity.CENTER_VERTICAL);
         brand.setPadding(dp(4), dp(2), dp(4), dp(12));
 
-        TextView logo = new TextView(this);
-        logo.setText("$");
-        logo.setTextColor(0xFF19181A);
-        logo.setTextSize(18);
-        logo.setTypeface(Typeface.DEFAULT_BOLD);
-        logo.setGravity(Gravity.CENTER);
-        GradientDrawable lgd = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFFFD866, 0xFFFC9867});
-        lgd.setCornerRadius(dp(10));
-        logo.setBackground(lgd);
+        View logo = new View(this) {
+            private final Paint lp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Path path = new Path();
+            @Override protected void onDraw(Canvas c) {
+                super.onDraw(c);
+                int w = getWidth(), h = getHeight();
+                if (w <= 0 || h <= 0) return;
+                float pad = Math.min(w, h) * 0.22f;
+                float inner = Math.min(w, h) - pad * 2f;
+                float ox = (w - inner) / 2f, oy = (h - inner) / 2f;
+                float s = inner / 24f;
+                lp.setStyle(Paint.Style.STROKE);
+                lp.setStrokeCap(Paint.Cap.ROUND);
+                lp.setStrokeJoin(Paint.Join.ROUND);
+                lp.setStrokeWidth(2.6f * s);
+                lp.setShader(new LinearGradient(ox, oy, ox + inner, oy + inner, 0xFFFFD866, 0xFFFC9867, Shader.TileMode.CLAMP));
+                path.reset();
+                path.moveTo(ox + 12f * s, oy + 2f * s);
+                path.lineTo(ox + 12f * s, oy + 22f * s);
+                path.moveTo(ox + 17f * s, oy + 5f * s);
+                path.lineTo(ox + 9.5f * s, oy + 5f * s);
+                path.cubicTo(ox + 4.8f * s, oy + 5f * s, ox + 4.8f * s, oy + 12f * s, ox + 9.5f * s, oy + 12f * s);
+                path.lineTo(ox + 14.5f * s, oy + 12f * s);
+                path.cubicTo(ox + 19.2f * s, oy + 12f * s, ox + 19.2f * s, oy + 19f * s, ox + 14.5f * s, oy + 19f * s);
+                path.lineTo(ox + 6f * s, oy + 19f * s);
+                c.drawPath(path, lp);
+                lp.setShader(null);
+            }
+        };
+        logo.setBackground(roundRect(0xFF19181A, dp(10), pal.border, dp(1)));
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(36), dp(36));
         llp.rightMargin = dp(10);
         brand.addView(logo, llp);
