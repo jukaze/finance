@@ -57,8 +57,13 @@ O erro `keytool error: java.lang.Exception: Key password must be at least 6 char
 
 ## Como publicar esta pasta `/wiki/` no GitHub Wiki
 
-1. No repositório do GitHub, abra a aba **Wiki** e crie uma página inicial vazia (isso inicializa o repositório Git da wiki).
-2. Clone o repositório da wiki e copie os arquivos de `wiki/`:
+O GitHub não lê arquivos da pasta `/wiki/` diretamente — a aba **Wiki** usa um repositório Git separado (`<seu-repo>.wiki.git`). Para ativar a sincronização automática já configurada no workflow (`sync-wiki`):
+
+1. No repositório do GitHub, confirme que **Settings → General → Features → Wikis** está marcado.
+2. Abra a aba **Wiki** e crie uma primeira página qualquer (isso inicializa o repositório da wiki — necessário apenas uma vez).
+3. Envie um push para `main` ou execute o workflow na aba **Actions**. O job `sync-wiki` copiará automaticamente todos os arquivos de `wiki/*.md` para a aba Wiki (incluindo `Home.md`, `_Sidebar.md` e `_Footer.md`).
+
+Se preferir enviar manualmente pela linha de comando:
 
 ```bash
 git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.wiki.git
@@ -68,5 +73,3 @@ git add .
 git commit -m "Publicar documentação da wiki do Finanças v3.1.2"
 git push
 ```
-
-O GitHub reconhece automaticamente `Home.md`, `_Sidebar.md` e `_Footer.md`.

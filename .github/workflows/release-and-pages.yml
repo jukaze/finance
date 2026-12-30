@@ -213,3 +213,47 @@ jobs:
       - name: Limpar keystore temporária
         if: always()
         run: rm -f .build/release.keystore release_notes.md
+
+  sync-wiki:
+    name: Sincronizar pasta wiki/ com a aba Wiki
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Publicar arquivos de wiki/ no GitHub Wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          WIKI_DIR=".wiki-tmp"
+          rm -rf "$WIKI_DIR"
+          WIKI_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git"
+
+          if ! git clone --depth 1 "$WIKI_URL" "$WIKI_DIR" 2>/dev/null; then
+            echo "::warning::A aba Wiki ainda não foi inicializada no GitHub. Ative Settings -> General -> Features -> Wikis, crie uma primeira página vazia na aba Wiki e execute este workflow novamente."
+            exit 0
+          fi
+
+          rm -f "$WIKI_DIR"/*.md
+          cp wiki/*.md "$WIKI_DIR/"
+
+          cd "$WIKI_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Wiki já está atualizada."
+            exit 0
+          fi
+
+          git commit -m "Sincronizar wiki/ automaticamente"
+          git push origin HEAD
+
+      - name: Limpar diretório temporário da wiki
+        if: always()
+        run: rm -rf .wiki-tmp
+
