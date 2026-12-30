@@ -117,42 +117,43 @@ O workflow [`.github/workflows/release-and-pages.yml`](./.github/workflows/relea
 2. Em **Workflow permissions**, selecione **Read and write permissions** e salve.
 3. Ative **Settings → Pages → Source: GitHub Actions**.
 
-### Assinatura do APK nas Releases (Secrets opcionais)
+### Assinatura do APK nas Releases (Secrets do repositório)
 
-O workflow funciona **sem nenhum secret configurado** — nesse caso ele gera uma keystore temporária válida com senha aleatória segura (32 caracteres hexadecimais) para evitar falhas de assinatura.
+O workflow utiliza a sua keystore pré-definida codificada em base64 nos Secrets do repositório para garantir uma assinatura persistente entre versões.
 
-> **Importante:** se você quiser permitir que os usuários **atualizem** o app por cima de uma versão anterior sem desinstalar, use sempre a mesma keystore persistente via Secrets.
-
-Para gerar uma keystore própria (a senha **deve ter pelo menos 6 caracteres**):
+Para gerar a keystore e obter a string em base64 (a senha **deve ter pelo menos 6 caracteres**):
 
 ```bash
+# 1. Gerar a keystore (se ainda não possuir uma)
 keytool -genkeypair \
   -keystore release.keystore \
   -alias financas \
   -keyalg RSA -keysize 2048 -validity 10000 \
-  -storepass "TROQUE_POR_SENHA_MIN_6_CHARS" \
-  -keypass "TROQUE_POR_SENHA_MIN_6_CHARS" \
+  -storepass "SUA_SENHA_MIN_6_CHARS" \
+  -keypass "SUA_SENHA_MIN_6_CHARS" \
   -dname "CN=Financas,O=Financas,C=BR"
 
+# 2. Codificar para base64 em uma única linha
 base64 -w 0 release.keystore > release.keystore.b64
 ```
 
-Depois cadastre em **Settings → Secrets and variables → Actions**:
+Cadastre em **Settings → Secrets and variables → Actions** (**Repository secrets**):
 
 | Secret | Obrigatório | Descrição |
 | --- | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | Não | Conteúdo de `release.keystore.b64` em uma única linha |
-| `ANDROID_KEYSTORE_PASSWORD` | Se usar keystore própria | Senha da keystore (**mínimo 6 caracteres**) |
-| `ANDROID_KEY_ALIAS` | Não | Alias da chave (padrão: `financas` com secret, `financas-release` sem secret) |
-| `ANDROID_KEY_PASSWORD` | Não | Senha da chave (**mínimo 6 caracteres**; se omitida, usa `ANDROID_KEYSTORE_PASSWORD`) |
+| `ANDROID_KEYSTORE_BASE64` | **Sim** | Conteúdo do arquivo `release.keystore.b64` (string base64) |
+| `ANDROID_KEYSTORE_PASSWORD` | **Sim** | Senha da keystore (**mínimo 6 caracteres**) |
+| `ANDROID_KEY_ALIAS` | Não | Alias da chave (padrão: `financas` ou detectado automaticamente via `keytool`) |
+| `ANDROID_KEY_PASSWORD` | Não | Senha da chave privada (**mínimo 6 caracteres**; se omitido, usa a mesma senha da keystore) |
 
 ### Prevenção do erro `Key password must be at least 6 characters`
 
-Tanto o `Makefile` quanto o workflow validam o tamanho das senhas antes de executar `keytool` e `apksigner`, passando-as via variáveis de ambiente (`-storepass:env` / `-keypass:env` e `--ks-pass env:` / `--key-pass env:`):
-
-- Se nenhum secret de keystore estiver definido, o CI gera automaticamente uma senha forte com `openssl rand -hex 16` (32 caracteres) e a mascara nos logs com `::add-mask::`.
-- Se `ANDROID_KEYSTORE_BASE64` estiver definido e a senha estiver vazia ou tiver menos de 6 caracteres, o pipeline interrompe com uma mensagem clara indicando qual secret corrigir.
-- No uso local via `make`, `STORE_PASS` e `KEY_PASS` assumem `android` (7 caracteres) por padrão quando omitidos ou vazios.
+O workflow e o `Makefile` realizam validações defensivas automáticas:
+- Valida o tamanho mínimo de 6 caracteres para `ANDROID_KEYSTORE_PASSWORD` e `ANDROID_KEY_PASSWORD` antes de invocar o `keytool` ou `apksigner`.
+- Remove quebras de linha (`\r\n`) e espaços de `ANDROID_KEYSTORE_BASE64` ao decodificar, evitando falhas ao colar o valor no formulário do GitHub.
+- Auto-detecta o alias da chave privada caso `ANDROID_KEY_ALIAS` não seja informado.
+- Valida a abertura da keystore com `keytool -list` antes do build.
+- Registra as senhas com `::add-mask::` para que nunca apareçam nos logs da Action e as passa via variáveis de ambiente seguras (`-storepass:env` / `--ks-pass env:`).
 
 ## Estrutura do projeto
 

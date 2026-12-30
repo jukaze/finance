@@ -106,57 +106,67 @@ jobs:
           KS_PATH="$(pwd)/.build/release.keystore"
           rm -f "$KS_PATH"
 
-          if [ -n "${ANDROID_KEYSTORE_BASE64}" ]; then
-            echo "==> Usando keystore persistente definida nos Secrets do repositório."
-            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | tr -d '\n\r ' | base64 --decode > "$KS_PATH"
-
-            EFFECTIVE_STORE_PASS="${ANDROID_KEYSTORE_PASSWORD}"
-            EFFECTIVE_KEY_PASS="${ANDROID_KEY_PASSWORD:-$EFFECTIVE_STORE_PASS}"
-            EFFECTIVE_ALIAS="${ANDROID_KEY_ALIAS:-financas}"
-
-            if [ -z "$EFFECTIVE_STORE_PASS" ] || [ ${#EFFECTIVE_STORE_PASS} -lt 6 ]; then
-              echo "Erro: o secret ANDROID_KEYSTORE_PASSWORD deve estar definido e ter pelo menos 6 caracteres." >&2
-              exit 1
-            fi
-            if [ -z "$EFFECTIVE_KEY_PASS" ] || [ ${#EFFECTIVE_KEY_PASS} -lt 6 ]; then
-              echo "Erro: o secret ANDROID_KEY_PASSWORD (ou ANDROID_KEYSTORE_PASSWORD) deve ter pelo menos 6 caracteres." >&2
-              exit 1
-            fi
-          else
-            echo "==> Nenhum secret ANDROID_KEYSTORE_BASE64 configurado; gerando keystore temporária válida."
-            EFFECTIVE_ALIAS="${ANDROID_KEY_ALIAS:-financas-release}"
-
-            # Garante senha sempre >= 6 caracteres para evitar:
-            # keytool error: java.lang.Exception: Key password must be at least 6 characters
-            if [ -n "${ANDROID_KEYSTORE_PASSWORD}" ] && [ ${#ANDROID_KEYSTORE_PASSWORD} -ge 6 ]; then
-              EFFECTIVE_STORE_PASS="${ANDROID_KEYSTORE_PASSWORD}"
-            else
-              if [ -n "${ANDROID_KEYSTORE_PASSWORD}" ]; then
-                echo "::warning::ANDROID_KEYSTORE_PASSWORD tem menos de 6 caracteres; usando senha segura temporária gerada automaticamente."
-              fi
-              EFFECTIVE_STORE_PASS="$(openssl rand -hex 16)"
-              echo "::add-mask::${EFFECTIVE_STORE_PASS}"
-            fi
-
-            if [ -n "${ANDROID_KEY_PASSWORD}" ] && [ ${#ANDROID_KEY_PASSWORD} -ge 6 ]; then
-              EFFECTIVE_KEY_PASS="${ANDROID_KEY_PASSWORD}"
-            else
-              if [ -n "${ANDROID_KEY_PASSWORD}" ]; then
-                echo "::warning::ANDROID_KEY_PASSWORD tem menos de 6 caracteres; reutilizando a senha da keystore."
-              fi
-              EFFECTIVE_KEY_PASS="${EFFECTIVE_STORE_PASS}"
-            fi
-
-            STORE_PASS="${EFFECTIVE_STORE_PASS}" KEY_PASS="${EFFECTIVE_KEY_PASS}" \
-              "$JAVA_HOME/bin/keytool" -genkeypair \
-              -keystore "$KS_PATH" \
-              -storepass:env STORE_PASS \
-              -keypass:env KEY_PASS \
-              -alias "$EFFECTIVE_ALIAS" \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Financas Release,O=Financas,C=BR"
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 não foi configurado nas Secrets do repositório!"
+            echo "Para compilar e assinar o APK com sua keystore pré-definida, configure os secrets:"
+            echo "  - ANDROID_KEYSTORE_BASE64: keystore (.keystore / .jks) codificada em base64"
+            echo "  - ANDROID_KEYSTORE_PASSWORD: senha da keystore (mínimo de 6 caracteres)"
+            echo "  - ANDROID_KEY_ALIAS: (opcional) alias da chave privada (padrão: financas ou detectado automaticamente)"
+            echo "  - ANDROID_KEY_PASSWORD: (opcional) senha da chave privada (mínimo de 6 caracteres; padrão: mesma senha da keystore)"
+            exit 1
           fi
 
+          if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then
+            echo "::error::O secret ANDROID_KEYSTORE_PASSWORD não foi configurado nas Secrets do repositório!"
+            exit 1
+          fi
+
+          if [ ${#ANDROID_KEYSTORE_PASSWORD} -lt 6 ]; then
+            echo "::error::O secret ANDROID_KEYSTORE_PASSWORD deve ter pelo menos 6 caracteres (keytool error: Key password must be at least 6 characters)."
+            exit 1
+          fi
+
+          EFFECTIVE_STORE_PASS="${ANDROID_KEYSTORE_PASSWORD}"
+          EFFECTIVE_KEY_PASS="${ANDROID_KEY_PASSWORD:-$EFFECTIVE_STORE_PASS}"
+
+          if [ ${#EFFECTIVE_KEY_PASS} -lt 6 ]; then
+            echo "::error::O secret ANDROID_KEY_PASSWORD deve ter pelo menos 6 caracteres."
+            exit 1
+          fi
+
+          echo "::add-mask::${EFFECTIVE_STORE_PASS}"
+          echo "::add-mask::${EFFECTIVE_KEY_PASS}"
+
+          echo "==> Decodificando keystore pré-definida a partir de ANDROID_KEYSTORE_BASE64..."
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | tr -d '\r\n\t ' | (base64 -d 2>/dev/null || base64 --decode) > "$KS_PATH"
+
+          if [ ! -s "$KS_PATH" ]; then
+            echo "::error::Falha ao decodificar ANDROID_KEYSTORE_BASE64 ou o arquivo gerado está vazio. Verifique se o conteúdo do secret está em base64 válido."
+            exit 1
+          fi
+
+          # Determina ou detecta o alias da chave privada na keystore
+          EFFECTIVE_ALIAS="${ANDROID_KEY_ALIAS:-}"
+          if [ -z "$EFFECTIVE_ALIAS" ]; then
+            DETECTED_ALIAS="$(STORE_PASS="${EFFECTIVE_STORE_PASS}" "$JAVA_HOME/bin/keytool" -list -keystore "$KS_PATH" -storepass:env STORE_PASS 2>/dev/null | awk -F',' '/PrivateKeyEntry/{gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1; exit}' || true)"
+            if [ -n "$DETECTED_ALIAS" ]; then
+              EFFECTIVE_ALIAS="$DETECTED_ALIAS"
+              echo "==> Alias detectado automaticamente na keystore: ${EFFECTIVE_ALIAS}"
+            else
+              EFFECTIVE_ALIAS="financas"
+            fi
+          fi
+
+          echo "==> Validando integridade da keystore, senha e alias '${EFFECTIVE_ALIAS}'..."
+          STORE_PASS="${EFFECTIVE_STORE_PASS}" \
+            "$JAVA_HOME/bin/keytool" -list -keystore "$KS_PATH" \
+            -storepass:env STORE_PASS -alias "$EFFECTIVE_ALIAS" >/dev/null || {
+              echo "::error::Não foi possível abrir a keystore com a senha informada ou o alias '${EFFECTIVE_ALIAS}' não foi encontrado!"
+              echo "Verifique ANDROID_KEYSTORE_PASSWORD e ANDROID_KEY_ALIAS nos secrets do repositório."
+              exit 1
+            }
+
+          echo "==> Keystore pré-definida validada com sucesso! Compilando e assinando APK release..."
           STORE_PASS="${EFFECTIVE_STORE_PASS}" \
           KEY_PASS="${EFFECTIVE_KEY_PASS}" \
           make release \

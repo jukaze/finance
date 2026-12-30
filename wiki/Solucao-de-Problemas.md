@@ -5,9 +5,9 @@
 **Causa**: a senha passada para `-keypass` ou `-storepass` está vazia ou tem menos de 6 caracteres (comum quando um secret do GitHub não foi preenchido).
 
 **Como resolver**:
-- Se você usa `ANDROID_KEYSTORE_BASE64`, verifique em **Settings → Secrets and variables → Actions** se `ANDROID_KEYSTORE_PASSWORD` (e `ANDROID_KEY_PASSWORD`, caso exista) tem **pelo menos 6 caracteres**.
-- Se você não precisa de assinatura fixa ainda, remova o secret `ANDROID_KEYSTORE_BASE64` — o workflow gerará automaticamente uma keystore temporária válida com senha aleatória de 32 caracteres.
-- Localmente via `make`, passe `STORE_PASS` e `KEY_PASS` com pelo menos 6 caracteres ou deixe-os em branco para usar o padrão `android`.
+- Verifique em **Settings → Secrets and variables → Actions** se `ANDROID_KEYSTORE_PASSWORD` (e `ANDROID_KEY_PASSWORD`, caso exista) tem **pelo menos 6 caracteres**.
+- Certifique-se de que `ANDROID_KEYSTORE_BASE64` contém a string base64 completa da keystore (gerada com `base64 -w 0 release.keystore`).
+- Localmente via `make`, passe `STORE_PASS` e `KEY_PASS` com pelo menos 6 caracteres ou deixe-os em branco para usar o padrão seguro `android`.
 
 ## Android diz "App não instalado" ao atualizar por cima de uma versão antiga
 
