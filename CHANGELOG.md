@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.3.4 - 2026-12-31 - 06:29: 3 mudanças
+
+- Edição de categoria nos grupos de lançamentos (Web e Android)
+  - Formulário rápido "Adicionar neste grupo" passa a contar com campo editável de **Categoria** (pré-preenchido conforme o tipo selecionado e atualizado em tempo real)
+  - Adicionado controle **Categoria do grupo** na janela do grupo para modificar e aplicar uma nova categoria a todos os lançamentos do grupo de uma só vez
+- Erros/bugs corrigidos nesta versão: 0
+  - Melhoria funcional sincronizada entre Web, Android e documentação
+
 ## 3.3.3 - 2026-12-31 - 06:19: 4 mudanças
 
 - Grupos de lançamentos agora unificam despesas e receitas (Web e Android)

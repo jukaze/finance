@@ -106,7 +106,7 @@ import java.util.Set;
 
 public class Financas extends Activity {
 
-    public static final String APP_VERSION = "3.3.3";
+    public static final String APP_VERSION = "3.3.4";
     public static final String PREFS_NAME = "financas_prefs";
     public static final String DATA_FILE = "financas_data.json";
     public static final String NOTIF_CHANNEL_ID = "financas_reminders";
@@ -138,6 +138,12 @@ public class Financas extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 3.3.4 - 2026-12-31 - 06:29: 3 mudanças\n\n" +
+        "- Edição de categoria nos grupos de lançamentos (Web e Android)\n" +
+        "  - Formulário rápido \"Adicionar neste grupo\" passa a contar com campo editável de **Categoria** (pré-preenchido conforme o tipo selecionado e atualizado em tempo real)\n" +
+        "  - Adicionado controle **Categoria do grupo** na janela do grupo para modificar e aplicar uma nova categoria a todos os lançamentos do grupo de uma só vez\n" +
+        "- Erros/bugs corrigidos nesta versão: 0\n" +
+        "  - Melhoria funcional sincronizada entre Web, Android e documentação\n\n" +
         "## 3.3.3 - 2026-12-31 - 06:19: 4 mudanças\n\n" +
         "- Grupos de lançamentos agora unificam despesas e receitas (Web e Android)\n" +
         "  - Agrupamento de Lançamentos (BETA) passa a agrupar registros pela descrição independente do tipo, reunindo receitas e despesas no mesmo grupo com contagem separada e saldo líquido calculado automaticamente\n" +
@@ -4091,11 +4097,13 @@ public class Financas extends Activity {
         final LinearLayout listBox = new LinearLayout(this);
         listBox.setOrientation(LinearLayout.VERTICAL);
 
-        final String baseCat = (g.category == null || g.category.isEmpty()) ? "Outros" : g.category;
-        final String incCat = (g.incomeCat == null || g.incomeCat.isEmpty()) ? baseCat : g.incomeCat;
-        final String expCat = (g.expenseCat == null || g.expenseCat.isEmpty()) ? baseCat : g.expenseCat;
+        final String[] baseCat = {(g.category == null || g.category.isEmpty()) ? "Outros" : g.category};
+        final String[] incCat = {(g.incomeCat == null || g.incomeCat.isEmpty()) ? baseCat[0] : g.incomeCat};
+        final String[] expCat = {(g.expenseCat == null || g.expenseCat.isEmpty()) ? baseCat[0] : g.expenseCat};
         final String[] draftDate = {todayISO()};
         final String[] draftType = {(g.defaultType != null && !g.defaultType.isEmpty()) ? g.defaultType : (g.expenseCount >= g.incomeCount ? "expense" : "income")};
+        final boolean[] catManuallyEdited = {false};
+        final boolean[] suppressCatWatch = {false};
 
         // Card inline para adicionar novo lançamento diretamente no grupo
         LinearLayout addBox = new LinearLayout(this);
@@ -4116,16 +4124,34 @@ public class Financas extends Activity {
         addBox.addView(addHead, ahlp);
 
         final TextView typeBtn = makeSelectBtn("income".equals(draftType[0]) ? "Receita" : "Despesa", null);
+        final EditText addCatEt = makeInput("Ex: Alimentação", "income".equals(draftType[0]) ? incCat[0] : expCat[0], InputType.TYPE_CLASS_TEXT);
         final Runnable syncAddBadge = new Runnable() {
             @Override public void run() {
                 boolean isInc = "income".equals(draftType[0]);
-                String c = isInc ? incCat : expCat;
+                String defCat = isInc ? incCat[0] : expCat[0];
+                if (!catManuallyEdited[0]) {
+                    suppressCatWatch[0] = true;
+                    addCatEt.setText(defCat);
+                    addCatEt.setSelection(addCatEt.getText().length());
+                    suppressCatWatch[0] = false;
+                }
+                String typed = addCatEt.getText().toString().trim();
+                String c = typed.isEmpty() ? defCat : typed;
                 typeBtn.setText(isInc ? "Receita" : "Despesa");
                 metaBadgeView.setText(c + " · " + (isInc ? "Receita" : "Despesa"));
                 metaBadgeView.setTextColor(isInc ? pal.income : pal.expense);
                 metaBadgeView.setBackground(roundRect(isInc ? pal.incomeBg : pal.expenseBg, dp(99), 0, 0));
             }
         };
+        addCatEt.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(Editable s) {
+                if (suppressCatWatch[0]) return;
+                catManuallyEdited[0] = true;
+                syncAddBadge.run();
+            }
+        });
         typeBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 showPicker("Tipo", new String[]{"expense", "income"}, new String[]{"Despesa", "Receita"}, draftType[0], new StrCb() {
@@ -4148,18 +4174,49 @@ public class Financas extends Activity {
         });
         final EditText amtEt = makeInput("0,00", "", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
 
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.BOTTOM);
+        LinearLayout row1 = new LinearLayout(this);
+        row1.setOrientation(LinearLayout.HORIZONTAL);
+        row1.setGravity(Gravity.BOTTOM);
         LinearLayout.LayoutParams f1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         f1.rightMargin = dp(6);
-        row.addView(makeFieldGroup("Tipo", typeBtn), f1);
-        row.addView(makeFieldGroup("Data", dateBtn), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        addBox.addView(row);
-        View amtGroup = makeFieldGroup("Valor", amtEt);
-        LinearLayout.LayoutParams amtLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        amtLp.topMargin = dp(6);
-        addBox.addView(amtGroup, amtLp);
+        row1.addView(makeFieldGroup("Tipo", typeBtn), f1);
+        row1.addView(makeFieldGroup("Categoria", addCatEt), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        addBox.addView(row1);
+
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        row2.setGravity(Gravity.BOTTOM);
+        LinearLayout.LayoutParams f2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        f2.rightMargin = dp(6);
+        row2.addView(makeFieldGroup("Data", dateBtn), f2);
+        row2.addView(makeFieldGroup("Valor", amtEt), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams r2Lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        r2Lp.topMargin = dp(6);
+        addBox.addView(row2, r2Lp);
+
+        // Card inline para alterar categoria de todos os lançamentos do grupo
+        LinearLayout catBox = new LinearLayout(this);
+        catBox.setOrientation(LinearLayout.VERTICAL);
+        catBox.setBackground(roundRect(pal.surfaceAlt, dp(10), pal.border, dp(1)));
+        catBox.setPadding(dp(11), dp(11), dp(11), dp(11));
+        LinearLayout.LayoutParams cblp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cblp.bottomMargin = dp(10);
+
+        LinearLayout catHead = new LinearLayout(this);
+        catHead.setGravity(Gravity.CENTER_VERTICAL);
+        catHead.addView(makeTitle("Categoria do grupo", 13f), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        catHead.addView(makeSub("Aplica a todos os itens"));
+        LinearLayout.LayoutParams chlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        chlp.bottomMargin = dp(8);
+        catBox.addView(catHead, chlp);
+
+        final EditText bulkCatEt = makeInput("Ex: Alimentação", baseCat[0], InputType.TYPE_CLASS_TEXT);
+        LinearLayout catRow = new LinearLayout(this);
+        catRow.setOrientation(LinearLayout.HORIZONTAL);
+        catRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams bceLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        bceLp.rightMargin = dp(6);
+        catRow.addView(bulkCatEt, bceLp);
 
         final Runnable paintList = new Runnable() {
             @Override public void run() {
@@ -4212,11 +4269,47 @@ public class Financas extends Activity {
             }
         };
 
+        TextView bulkCatBtn = makeButton("Aplicar", false, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String newCat = bulkCatEt.getText().toString().trim();
+                if (newCat.isEmpty()) { showToast("Informe uma categoria válida", "cancel"); return; }
+                String gNorm = normText(g.desc);
+                int changed = 0, totalInGroup = 0;
+                JSONArray all = arr("transactions");
+                for (int i = 0; i < all.length(); i++) {
+                    JSONObject t = all.optJSONObject(i);
+                    if (t == null) continue;
+                    if (gNorm.equals(normText(t.optString("desc")))) {
+                        totalInGroup++;
+                        String cur = t.optString("category", "Outros");
+                        if (!newCat.equals(cur)) changed++;
+                        try { t.put("category", newCat); } catch (JSONException ignored) {}
+                    }
+                }
+                baseCat[0] = newCat;
+                incCat[0] = newCat;
+                expCat[0] = newCat;
+                catManuallyEdited[0] = false;
+                syncAddBadge.run();
+                saveState();
+                rebuildSidebarContent();
+                renderCurrentPage();
+                paintList.run();
+                showToast(changed > 0 ? "Categoria atualizada em " + changed + " lançamento(s)" : "Categoria \"" + newCat + "\" aplicada aos " + totalInGroup + " lançamento(s)");
+            }
+        });
+        catRow.addView(bulkCatBtn);
+        catBox.addView(catRow);
+
         TextView addBtn = makeButton("Adicionar", true, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 double amt = parseAmount(amtEt.getText().toString());
                 if (amt <= 0) { showToast("Informe um valor válido", "cancel"); return; }
-                String chosenCat = "income".equals(draftType[0]) ? incCat : expCat;
+                String typedCat = addCatEt.getText().toString().trim();
+                String chosenCat = !typedCat.isEmpty() ? typedCat : ("income".equals(draftType[0]) ? incCat[0] : expCat[0]);
+                if ("income".equals(draftType[0])) incCat[0] = chosenCat;
+                else expCat[0] = chosenCat;
+                baseCat[0] = chosenCat;
                 try {
                     JSONObject nt = new JSONObject();
                     nt.put("id", nextId());
@@ -4248,10 +4341,11 @@ public class Financas extends Activity {
         subLp.bottomMargin = dp(8);
         body.addView(subTv, subLp);
         body.addView(addBox, ablp);
+        body.addView(catBox, cblp);
         body.addView(listBox);
 
         paintList.run();
-        holder[0] = showModal(g.desc, baseCat, body, null);
+        holder[0] = showModal(g.desc, null, body, null);
     }
 
     private void onTxClick(final JSONObject t) {

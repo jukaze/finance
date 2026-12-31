@@ -1709,12 +1709,18 @@
     }
     .tx-group-add-row {
       display: grid;
-      grid-template-columns: minmax(105px, 1fr) minmax(110px, 1fr) minmax(100px, 1fr) auto;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
       align-items: end;
     }
-    @media (max-width: 560px) {
-      .tx-group-add-row { grid-template-columns: 1fr 1fr; }
+    .tx-group-add-row .btn-primary {
+      grid-column: 1 / -1;
+    }
+    .tx-group-cat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
     }
     .sim-step-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .sim-multi-bar {
@@ -1788,7 +1794,7 @@
           </div>
           <div class="brand-title-wrap">
             <span class="brand-title">Finanças</span>
-            <span class="brand-version">v3.3.3</span>
+            <span class="brand-version">v3.3.4</span>
           </div>
         </div>
         <button type="button" class="sidebar-close" id="btnCloseSidebar" aria-label="Fechar menu"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2179,7 +2185,7 @@
               <div class="card-title">Histórico de Alterações (CHANGELOG.md)</div>
               <div class="card-subtitle">Registro sincronizado entre Android e Web</div>
             </div>
-            <span class="badge purple">v3.3.3</span>
+            <span class="badge purple">v3.3.4</span>
           </div>
           <div class="changelog-box" id="changelogContainer"></div>
         </section>
@@ -2385,7 +2391,7 @@
       </main>
 
       <footer class="footer-bar">
-        <span>Finanças v3.3.3 · Tema Monokai Pro</span>
+        <span>Finanças v3.3.4 · Tema Monokai Pro</span>
         <span>Armazenamento local offline</span>
       </footer>
     </div>
@@ -2400,7 +2406,7 @@
     <div class="modal-dialog wide">
       <div class="modal-header">
         <div>
-          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.3.3</div>
+          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.3.4</div>
           <div class="card-subtitle">Controle financeiro pessoal, offline e unificado no tema Monokai Pro</div>
         </div>
         <button type="button" class="modal-close" data-close="welcomeModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2576,6 +2582,10 @@
             <button type="button" class="custom-select-btn" id="txGroupTypeBtn"><span id="txGroupTypeLbl">Despesa</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
           </div>
           <div class="field-group">
+            <label for="txGroupAddCat">Categoria</label>
+            <input type="text" id="txGroupAddCat" list="txGroupCatDatalist" placeholder="Ex: Alimentação" />
+          </div>
+          <div class="field-group">
             <label>Data</label>
             <button type="button" class="custom-select-btn" id="txGroupDateBtn"><span id="txGroupDateLbl">Hoje</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button>
           </div>
@@ -2586,6 +2596,19 @@
           <button type="button" class="btn btn-primary" id="btnTxGroupAdd">Adicionar</button>
         </div>
       </div>
+      <div class="tx-group-add">
+        <div class="tx-group-add-head" style="margin-bottom:8px">
+          <strong style="font-size:0.84rem">Categoria do grupo</strong>
+          <span class="text-muted" style="font-size:0.74rem">Atualiza todos os lançamentos do grupo</span>
+        </div>
+        <div class="tx-group-cat-row">
+          <div class="field-group">
+            <input type="text" id="txGroupBulkCat" list="txGroupCatDatalist" placeholder="Ex: Alimentação" />
+          </div>
+          <button type="button" class="btn" id="btnTxGroupBulkCat">Aplicar a todos</button>
+        </div>
+      </div>
+      <datalist id="txGroupCatDatalist"></datalist>
       <div class="compact-list" id="txGroupList"></div>
       <div class="modal-footer">
         <button type="button" class="btn" data-close="txGroupModal">Fechar</button>
@@ -2890,7 +2913,7 @@
   (function () {
     "use strict";
 
-    const APP_VERSION = "3.3.3";
+    const APP_VERSION = "3.3.4";
     const STORAGE_KEY = "financas_data_v3";
     const WELCOME_KEY = "financas_welcome_seen_v2";
     const PAGE_SIZE = 15;
@@ -2908,6 +2931,14 @@
 
     const CHANGELOG_MD = [
       "# Changelog",
+      "",
+      "## 3.3.4 - 2026-12-31 - 06:29: 3 mudanças",
+      "",
+      "- Edição de categoria nos grupos de lançamentos (Web e Android)",
+      "  - Formulário rápido \"Adicionar neste grupo\" passa a contar com campo editável de **Categoria** (pré-preenchido conforme o tipo selecionado e atualizado em tempo real)",
+      "  - Adicionado controle **Categoria do grupo** na janela do grupo para modificar e aplicar uma nova categoria a todos os lançamentos do grupo de uma só vez",
+      "- Erros/bugs corrigidos nesta versão: 0",
+      "  - Melhoria funcional sincronizada entre Web, Android e documentação",
       "",
       "## 3.3.3 - 2026-12-31 - 06:19: 4 mudanças",
       "",
@@ -5440,10 +5471,25 @@
       txGroupDraftType = g.defaultType || (g.expenseCount >= g.incomeCount ? "expense" : "income");
       $("txGroupDateLbl").textContent = formatDateBR(txGroupDraftDate);
       $("txGroupAmount").value = "";
+      $("txGroupBulkCat").value = activeTxGroupMeta.category;
+      let catManuallyEdited = false;
 
-      function syncAddMetaUi() {
+      function refreshCatDatalist() {
+        const dl = $("txGroupCatDatalist");
+        if (dl) dl.innerHTML = getAllCategories().map((c) => `<option value="${esc(c)}"></option>`).join("");
+      }
+
+      function defaultCatForType(tp) {
+        return (tp === "income" ? activeTxGroupMeta.incomeCat : activeTxGroupMeta.expenseCat) || activeTxGroupMeta.category || "Outros";
+      }
+
+      function syncAddMetaUi(resetCat) {
         const isInc = txGroupDraftType === "income";
-        const cat = isInc ? activeTxGroupMeta.incomeCat : activeTxGroupMeta.expenseCat;
+        if (resetCat || !catManuallyEdited) {
+          $("txGroupAddCat").value = defaultCatForType(txGroupDraftType);
+          catManuallyEdited = false;
+        }
+        const cat = $("txGroupAddCat").value.trim() || defaultCatForType(txGroupDraftType);
         $("txGroupTypeLbl").textContent = isInc ? "Receita" : "Despesa";
         $("txGroupAddMeta").textContent = `${cat || "Outros"} · ${isInc ? "Receita" : "Despesa"}`;
         $("txGroupAddMeta").className = "badge " + (isInc ? "income" : "expense");
@@ -5482,9 +5528,13 @@
         });
       }
 
+      $("txGroupAddCat").oninput = () => {
+        catManuallyEdited = true;
+        syncAddMetaUi(false);
+      };
       $("txGroupTypeBtn").onclick = (e) => openPicker("Tipo", [{ value: "expense", label: "Despesa" }, { value: "income", label: "Receita" }], txGroupDraftType, (v) => {
         txGroupDraftType = v;
-        syncAddMetaUi();
+        syncAddMetaUi(false);
       }, e.currentTarget);
       $("txGroupDateBtn").onclick = () => openDatePicker(txGroupDraftDate, (iso) => {
         if (iso) { txGroupDraftDate = iso; $("txGroupDateLbl").textContent = formatDateBR(iso); }
@@ -5493,7 +5543,10 @@
         if (!activeTxGroupMeta) return;
         const amt = parseAmount($("txGroupAmount").value);
         if (amt <= 0) { showToast("Informe um valor válido", "cancel"); return; }
-        const cat = (txGroupDraftType === "income" ? activeTxGroupMeta.incomeCat : activeTxGroupMeta.expenseCat) || activeTxGroupMeta.category || "Outros";
+        const cat = $("txGroupAddCat").value.trim() || defaultCatForType(txGroupDraftType);
+        if (txGroupDraftType === "income") activeTxGroupMeta.incomeCat = cat;
+        else activeTxGroupMeta.expenseCat = cat;
+        activeTxGroupMeta.category = cat;
         state.transactions.unshift({
           id: nextId(),
           date: txGroupDraftDate || todayISO(),
@@ -5506,11 +5559,38 @@
         txGroupDraftDate = todayISO();
         $("txGroupDateLbl").textContent = formatDateBR(txGroupDraftDate);
         saveState();
+        refreshCatDatalist();
         renderAll();
         renderGroupList();
         showToast("Lançamento adicionado ao grupo");
       };
-      syncAddMetaUi();
+      $("btnTxGroupBulkCat").onclick = () => {
+        if (!activeTxGroupMeta) return;
+        const newCat = $("txGroupBulkCat").value.trim();
+        if (!newCat) { showToast("Informe uma categoria válida", "cancel"); return; }
+        const keyNorm = normText(activeTxGroupMeta.desc);
+        let changed = 0;
+        let totalInGroup = 0;
+        state.transactions.forEach((t) => {
+          if (normText(t.desc) === keyNorm) {
+            totalInGroup++;
+            if ((t.category || "Outros") !== newCat) changed++;
+            t.category = newCat;
+          }
+        });
+        activeTxGroupMeta.category = newCat;
+        activeTxGroupMeta.incomeCat = newCat;
+        activeTxGroupMeta.expenseCat = newCat;
+        catManuallyEdited = false;
+        syncAddMetaUi(true);
+        saveState();
+        refreshCatDatalist();
+        renderAll();
+        renderGroupList();
+        showToast(changed > 0 ? `Categoria atualizada em ${changed} lançamento(s)` : `Categoria "${newCat}" aplicada aos ${totalInGroup} lançamento(s)`);
+      };
+      refreshCatDatalist();
+      syncAddMetaUi(true);
       renderGroupList();
       openModal("txGroupModal");
     }

@@ -14,7 +14,7 @@ Todas as funcionalidades abaixo estão disponíveis de forma equivalente nas ver
 - Indicadores (KPIs) calculados em tempo real: receitas, despesas, saldo líquido, taxa de economia e ticket médio.
 - Gráficos interativos **Por Categoria** (rosca) e **Fluxo Mensal** (barras), clicáveis para filtrar os registros.
 - Busca textual, filtros por tipo, categoria e período, ordenação e paginação (`15` itens por página).
-- **Agrupamento de lançamentos (BETA)**: reúne receitas e despesas com a mesma descrição em um único grupo com saldo líquido calculado e permite **adicionar um novo lançamento direto para o grupo**, herdando descrição e categoria e permitindo escolher tipo (`Despesa` ou `Receita`), data (padrão atual) e valor.
+- **Agrupamento de lançamentos (BETA)**: reúne receitas e despesas com a mesma descrição em um único grupo com saldo líquido calculado, permite alterar a categoria de todos os lançamentos do grupo de uma só vez e **adicionar um novo lançamento direto para o grupo** escolhendo tipo (`Despesa` ou `Receita`), categoria, data (padrão atual) e valor.
 - Modos de visualização configuráveis: **Mínima** e **Padrão**.
 
 ## Cartão de Crédito
