@@ -555,7 +555,11 @@
       text-align: left;
     }
     .custom-select-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .custom-select-caret { color: var(--text-muted); flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .custom-select-caret { color: var(--text-muted); flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.16s var(--ease), color 0.14s; }
+    .custom-select-btn.picker-open, .sfb-chip.picker-open { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    .custom-select-btn.picker-open .custom-select-caret, .sfb-chip.picker-open .sfb-chip-caret { color: var(--primary); }
+    .custom-select-btn.picker-open .custom-select-caret svg, .sfb-chip.picker-open .sfb-chip-caret svg { transform: rotate(180deg); transition: transform 0.16s var(--ease); }
+    .custom-select-caret svg, .sfb-chip-caret svg { transition: transform 0.16s var(--ease); }
 
     /* Custom Switch / Checkbox */
     .toggle-row {
@@ -636,9 +640,148 @@
       .form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .span-2 { grid-column: span 2; }
     }
-    @media (min-width: 900px) {
-      .inline-form-grid { display: grid; grid-template-columns: 135px 1.6fr 1.1fr 125px 120px auto; gap: 10px; align-items: end; }
-      .inline-filter-grid { display: grid; grid-template-columns: 1.5fr 140px 150px 135px 135px auto; gap: 10px; align-items: end; }
+
+    /* Integrated Search & Filter Bar */
+    .search-filter-bar {
+      display: flex;
+      flex-direction: column;
+      background: var(--field-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      transition: border-color 0.14s, box-shadow 0.14s, background 0.14s;
+      overflow: hidden;
+    }
+    .search-filter-bar:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .sfb-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px 0 11px;
+      min-height: 40px;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .sfb-ico {
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .search-filter-bar:focus-within .sfb-ico { color: var(--primary); }
+    .search-filter-bar input.sfb-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .search-filter-bar input.sfb-input:focus {
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .sfb-clear-txt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background 0.14s, color 0.14s;
+    }
+    .sfb-clear-txt:hover { background: var(--surface-hover); color: var(--text); }
+    .sfb-divider {
+      height: 1px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .sfb-filters {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 8px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+    }
+    .sfb-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 29px;
+      padding: 4px 8px 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--field-bg);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 155px;
+      transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.1s var(--ease);
+    }
+    .sfb-chip:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text); }
+    .sfb-chip:active { transform: scale(0.96); }
+    .sfb-chip .sfb-chip-lbl {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sfb-chip .sfb-chip-caret {
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .sfb-chip.active {
+      background: var(--primary-soft);
+      border-color: rgba(255, 216, 102, 0.35);
+      color: var(--primary);
+    }
+    html[data-theme="light"] .sfb-chip.active { border-color: rgba(118, 83, 184, 0.35); }
+    .sfb-chip.active .sfb-chip-caret { color: var(--primary); }
+    .sfb-reset {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 29px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 650;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s;
+    }
+    .sfb-reset:hover { background: var(--expense-bg); color: var(--expense); }
+    @media (min-width: 860px) {
+      .search-filter-bar { flex-direction: row; align-items: stretch; }
+      .sfb-divider { width: 1px; height: auto; margin: 7px 0; }
+      .sfb-filters { flex-wrap: nowrap; background: transparent; padding: 5px 7px; }
     }
 
     /* Active Pills */
@@ -692,6 +835,24 @@
     .compact-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .compact-val { font-size: 0.9rem; font-weight: 750; }
     .chev { color: var(--text-muted); font-size: 1.05rem; }
+    .cc-title-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .cc-title-text { font-size: 0.88rem; font-weight: 680; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .cc-card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 150px;
+    }
+    .cc-card-tag-name { overflow: hidden; text-overflow: ellipsis; }
 
     .badge {
       display: inline-flex;
@@ -739,30 +900,186 @@
       color: var(--text-muted);
     }
 
-    /* Credit Cards Deck */
+    /* Credit Cards Deck (Physical Card Design) */
     .cards-deck {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
     }
-    .cc-card {
-      background: var(--surface-alt);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .real-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--cc-bg, #820AD1) 0%, var(--cc-bg2, #4E078A) 100%);
+      color: var(--cc-fg, #FCFCFA);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      user-select: none;
+      transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    }
+    .cc-deck-item {
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      background: transparent;
       cursor: pointer;
-      transition: border-color 0.14s, transform 0.12s var(--ease);
+      display: block;
+      width: 100%;
+      text-align: left;
+      transition: border-color 0.16s var(--ease), transform 0.16s var(--ease);
     }
-    .cc-card:hover { border-color: var(--border-strong); }
-    .cc-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
-    .cc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .cc-card-name { display: flex; align-items: center; gap: 7px; font-weight: 750; font-size: 0.9rem; min-width: 0; }
-    .cc-card-name span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cc-card-amount { font-size: 1.2rem; font-weight: 800; }
-    .cc-card-meta { font-size: 0.73rem; color: var(--text-muted); }
+    .cc-deck-item:hover .real-card {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+    .cc-deck-item.selected {
+      border-color: var(--primary);
+      padding: 2px;
+    }
+    .cc-deck-item:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .real-card-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(120% 80% at 15% 0%, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 42%, transparent 65%),
+        radial-gradient(90% 70% at 95% 100%, rgba(0, 0, 0, 0.20) 0%, transparent 60%);
+    }
+    .real-card-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      padding: 6.5% 7.2%;
+      box-sizing: border-box;
+    }
+    .real-card-chip-row {
+      position: absolute;
+      left: 7.2%;
+      top: 44%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .real-card-chip {
+      width: 40px;
+      height: 30px;
+      border-radius: 6px;
+      display: block;
+      box-shadow: inset 0 0 0 0.75px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+    .real-card-nfc {
+      width: 18px;
+      height: 18px;
+      display: block;
+      opacity: 0.72;
+    }
+    .real-card-corner {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      max-width: 58%;
+      pointer-events: none;
+    }
+    .real-card-corner.pos-tl { top: 8.5%; left: 7.2%; justify-content: flex-start; }
+    .real-card-corner.pos-tr { top: 8.5%; right: 7.2%; justify-content: flex-end; }
+    .real-card-corner.pos-bl { bottom: 8.5%; left: 7.2%; justify-content: flex-start; }
+    .real-card-corner.pos-br { bottom: 8.5%; right: 7.2%; justify-content: flex-end; }
+    .real-card-svg-wrap {
+      display: inline-flex;
+      align-items: center;
+      line-height: 0;
+    }
+    .real-card-svg-wrap svg {
+      height: 28px;
+      width: auto;
+      max-width: 132px;
+      display: block;
+    }
+    .real-card-svg-wrap.is-brand svg {
+      height: 30px;
+      max-width: 96px;
+    }
+    .real-card-alias {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.94;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+    }
+    .card-preview-box {
+      max-width: 340px;
+      width: 100%;
+      margin: 0 auto 6px auto;
+    }
+    .card-detail-hero {
+      max-width: 380px;
+      width: 100%;
+      margin: 0 auto 14px auto;
+    }
+    .card-detail-summary {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-detail-amount {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .card-detail-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .card-detail-actions {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+    .card-detail-items-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .cc-design-divider {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 520px) {
+      .cards-deck { grid-template-columns: 1fr; }
+      .real-card-svg-wrap svg { height: 24px; max-width: 112px; }
+      .real-card-svg-wrap.is-brand svg { height: 26px; max-width: 84px; }
+      .real-card-chip { width: 34px; height: 26px; }
+      .real-card-alias { font-size: 0.78rem; }
+    }
     .cycle-bar {
       display: flex;
       align-items: center;
@@ -846,10 +1163,7 @@
     .color-swatch.selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--primary-soft); }
 
     /* View Visibility Helpers */
-    body[data-view="minima"] .view-chart-section,
-    body[data-view="minima"] .view-detalhada-only,
-    body[data-view="simples"] .view-detalhada-only { display: none !important; }
-    body[data-view="detalhada"] .view-non-detalhada-only { display: none !important; }
+    body[data-view="minima"] .view-chart-section { display: none !important; }
 
     /* Modals */
     .modal-backdrop {
@@ -938,6 +1252,69 @@
     }
     .picker-opt:hover { background: var(--surface-hover); }
     .picker-opt.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .picker-popover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 410;
+      background: transparent;
+    }
+    .picker-popover {
+      position: fixed;
+      z-index: 411;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transform-origin: top center;
+      animation: pickerDropIn 0.13s var(--ease);
+    }
+    .picker-popover.open-up { transform-origin: bottom center; }
+    @keyframes pickerDropIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .picker-popover.open-up { animation-name: pickerDropUp; }
+    @keyframes pickerDropUp {
+      from { opacity: 0; transform: translateY(4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .picker-menu-opt {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 560;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      transition: background 0.1s, color 0.1s;
+    }
+    .picker-menu-opt:hover, .picker-menu-opt.kbd-focus {
+      background: var(--surface-hover);
+      outline: none;
+    }
+    .picker-menu-opt.selected {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 680;
+    }
+    .picker-menu-opt.selected:hover, .picker-menu-opt.selected.kbd-focus {
+      background: var(--primary-soft);
+    }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .cal-day {
       padding: 8px 0;
@@ -1412,7 +1789,7 @@
           </div>
           <div class="brand-title-wrap">
             <span class="brand-title">Finanças</span>
-            <span class="brand-version">v3.1.3</span>
+            <span class="brand-version">v3.3.0</span>
           </div>
         </div>
         <button type="button" class="sidebar-close" id="btnCloseSidebar" aria-label="Fechar menu"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -1525,65 +1902,6 @@
       <!-- PÁGINA 1: VISÃO GERAL & LANÇAMENTOS                    -->
       <!-- ===================================================== -->
       <main id="pageOverview" class="page-view">
-        <!-- Novo lançamento inline (Detalhada) -->
-        <section class="card view-detalhada-only">
-          <div class="card-header">
-            <div class="card-title">Novo Lançamento</div>
-          </div>
-          <form id="inlineTxForm">
-            <div class="inline-form-grid">
-              <div class="field-group">
-                <label>Data</label>
-                <button type="button" class="custom-select-btn" id="inlineTxDateBtn"><span id="inlineTxDateLbl">Hoje</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button>
-              </div>
-              <div class="field-group">
-                <label for="inlineTxDesc">Descrição</label>
-                <input type="text" id="inlineTxDesc" placeholder="Ex: Mercado, Salário..." required />
-              </div>
-              <div class="field-group">
-                <label for="inlineTxCat">Categoria</label>
-                <input type="text" id="inlineTxCat" placeholder="Ex: Alimentação" />
-              </div>
-              <div class="field-group">
-                <label>Tipo</label>
-                <button type="button" class="custom-select-btn" id="inlineTxTypeBtn"><span id="inlineTxTypeLbl">Despesa</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
-              </div>
-              <div class="field-group">
-                <label for="inlineTxAmount">Valor</label>
-                <input type="text" id="inlineTxAmount" inputmode="decimal" placeholder="0,00" required />
-              </div>
-              <button type="submit" class="btn btn-primary">+ Adicionar</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- Filtros inline (Detalhada) -->
-        <section class="card view-detalhada-only">
-          <div class="inline-filter-grid">
-            <div class="field-group">
-              <label for="filterSearch">Buscar descrição ou categoria</label>
-              <input type="text" id="filterSearch" placeholder="Ex: mercado, aluguel..." />
-            </div>
-            <div class="field-group">
-              <label>Tipo</label>
-              <button type="button" class="custom-select-btn" id="filterTypeBtn"><span id="filterTypeLbl">Todos</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
-            </div>
-            <div class="field-group">
-              <label>Categoria</label>
-              <button type="button" class="custom-select-btn" id="filterCatBtn"><span id="filterCatLbl">Todas</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
-            </div>
-            <div class="field-group">
-              <label>Data Inicial</label>
-              <button type="button" class="custom-select-btn" id="filterStartBtn"><span id="filterStartLbl">Qualquer</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button>
-            </div>
-            <div class="field-group">
-              <label>Data Final</label>
-              <button type="button" class="custom-select-btn" id="filterEndBtn"><span id="filterEndLbl">Qualquer</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button>
-            </div>
-            <button type="button" class="btn" id="btnClearFiltersInline">Limpar</button>
-          </div>
-        </section>
-
         <!-- KPIs -->
         <section class="kpi-grid">
           <div class="kpi-card">
@@ -1611,7 +1929,7 @@
         <!-- Active Filter Pills -->
         <div class="pills-row hidden" id="activePills"></div>
 
-        <!-- Gráficos (Simples / Detalhada) -->
+        <!-- Gráficos (Padrão) -->
         <section class="charts-grid view-chart-section">
           <div class="card" style="margin-bottom:0">
             <div class="card-header">
@@ -1648,8 +1966,8 @@
           </div>
         </section>
 
-        <!-- Lista Compacta (Mínima / Simples) -->
-        <section class="card view-non-detalhada-only">
+        <!-- Lista de Lançamentos (Mínima / Padrão) -->
+        <section class="card">
           <div class="card-header">
             <div>
               <div class="card-title">Lançamentos Recentes</div>
@@ -1657,41 +1975,25 @@
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn btn-sm" id="btnOpenPdfTx">PDF</button>
-              <button type="button" class="btn btn-sm" id="btnOpenFilterModal">Filtrar <span class="badge purple hidden" id="filterCountBadge">0</span></button>
+            </div>
+          </div>
+          <div class="search-filter-bar" id="compactSearchFilterBar" role="search" aria-label="Pesquisar e filtrar lançamentos">
+            <div class="sfb-search">
+              <span class="sfb-ico" aria-hidden="true"><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
+              <input type="text" class="sfb-input" id="compactFilterSearch" placeholder="Buscar descrição ou categoria..." autocomplete="off" />
+              <button type="button" class="sfb-clear-txt hidden" id="btnClearCompactSearch" aria-label="Limpar busca" title="Limpar busca"><svg class="ui-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <span class="sfb-divider" aria-hidden="true"></span>
+            <div class="sfb-filters">
+              <button type="button" class="sfb-chip" id="compactFilterTypeBtn" title="Filtrar por tipo"><span class="sfb-chip-lbl" id="compactFilterTypeLbl">Tipo</span><span class="sfb-chip-caret"><svg class="ui-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+              <button type="button" class="sfb-chip" id="compactFilterCatBtn" title="Filtrar por categoria"><span class="sfb-chip-lbl" id="compactFilterCatLbl">Categoria</span><span class="sfb-chip-caret"><svg class="ui-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+              <button type="button" class="sfb-chip" id="compactFilterStartBtn" title="Data inicial"><span class="sfb-chip-caret"><svg class="ui-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="sfb-chip-lbl" id="compactFilterStartLbl">De</span></button>
+              <button type="button" class="sfb-chip" id="compactFilterEndBtn" title="Data final"><span class="sfb-chip-caret"><svg class="ui-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="sfb-chip-lbl" id="compactFilterEndLbl">Até</span></button>
+              <button type="button" class="sfb-reset hidden" id="btnClearCompactFilters" title="Limpar filtros"><svg class="ui-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Limpar</span></button>
             </div>
           </div>
           <div class="compact-list" id="txCompactList"></div>
           <div class="pagination" id="txPaginationCompact"></div>
-        </section>
-
-        <!-- Tabela Detalhada (Detalhada) -->
-        <section class="card view-detalhada-only">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Tabela de Lançamentos</div>
-              <div class="card-subtitle">Clique nos títulos para ordenar</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" class="btn btn-sm" id="btnOpenPdfTxDet">PDF</button>
-              <button type="button" class="btn btn-sm" id="btnExportCsvQuick">CSV</button>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th class="sortable" data-sort="date">Data</th>
-                  <th class="sortable" data-sort="desc">Descrição</th>
-                  <th class="sortable" data-sort="category">Categoria</th>
-                  <th class="sortable" data-sort="type">Tipo</th>
-                  <th class="sortable" data-sort="amount" style="text-align:right">Valor</th>
-                  <th style="text-align:right">Ação</th>
-                </tr>
-              </thead>
-              <tbody id="txTableBody"></tbody>
-            </table>
-          </div>
-          <div class="pagination" id="txPaginationDet"></div>
         </section>
       </main>
 
@@ -1767,7 +2069,7 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <div class="card-title" id="ccListTitle">Compras no Cartão</div>
+              <div class="card-title" id="ccListTitle">Compras nos Cartões</div>
               <div class="card-subtitle">Toque para editar, quitar ou excluir</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -1776,7 +2078,7 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
-            <input type="text" id="ccSearch" placeholder="Buscar compra ou categoria..." style="flex:1;min-width:180px" />
+            <input type="text" id="ccSearch" placeholder="Buscar compra, categoria ou cartão..." style="flex:1;min-width:180px" />
             <div class="segmented" id="ccFilterSeg">
               <button type="button" class="seg-btn active" data-ccfilter="active">Ativas</button>
               <button type="button" class="seg-btn" data-ccfilter="future">Futuras</button>
@@ -1878,7 +2180,7 @@
               <div class="card-title">Histórico de Alterações (CHANGELOG.md)</div>
               <div class="card-subtitle">Registro sincronizado entre Android e Web</div>
             </div>
-            <span class="badge purple">v3.1.3</span>
+            <span class="badge purple">v3.3.0</span>
           </div>
           <div class="changelog-box" id="changelogContainer"></div>
         </section>
@@ -1907,9 +2209,9 @@
             <div class="settings-row">
               <div class="settings-row-info">
                 <strong>Modo de Visualização</strong>
-                <span>Mínima, Simples ou Detalhada</span>
+                <span>Mínima ou Padrão</span>
               </div>
-              <button type="button" class="custom-select-btn" id="setViewBtn" style="width:165px"><span id="setViewLbl">Simples</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+              <button type="button" class="custom-select-btn" id="setViewBtn" style="width:165px"><span id="setViewLbl">Padrão</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
             </div>
             <div class="settings-row">
               <div class="settings-row-info">
@@ -2084,7 +2386,7 @@
       </main>
 
       <footer class="footer-bar">
-        <span>Finanças v3.1.3 · Tema Monokai Pro</span>
+        <span>Finanças v3.3.0 · Tema Monokai Pro</span>
         <span>Armazenamento local offline</span>
       </footer>
     </div>
@@ -2099,7 +2401,7 @@
     <div class="modal-dialog wide">
       <div class="modal-header">
         <div>
-          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.1.3</div>
+          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.3.0</div>
           <div class="card-subtitle">Controle financeiro pessoal, offline e unificado no tema Monokai Pro</div>
         </div>
         <button type="button" class="modal-close" data-close="welcomeModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2157,9 +2459,20 @@
         <div class="field-group"><label>Forma de Pagamento</label><button type="button" class="custom-select-btn" id="qaSubPayBtn"><span id="qaSubPayLbl">PIX / Conta</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
       </div>
       <div id="qaBodyCard" class="form-grid form-grid-2 hidden">
-        <div class="field-group span-2"><label>Nome do Cartão</label><input type="text" id="qaCardName" placeholder="Ex: Inter, Itaú..." /></div>
+        <div class="span-2 card-preview-box" id="qaCardPreview"></div>
+        <div class="field-group span-2"><label>Preset de Design</label><button type="button" class="custom-select-btn" id="qaCardPresetBtn"><span id="qaCardPresetLbl">Nubank</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group"><label>Nome do Cartão</label><input type="text" id="qaCardName" placeholder="Ex: Nubank, Itaú..." /></div>
         <div class="field-group"><label>Dia do Vencimento</label><button type="button" class="custom-select-btn" id="qaCardDueBtn"><span id="qaCardDueLbl">Dia 10</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
-        <div class="field-group"><label>Cor</label><button type="button" class="custom-select-btn" id="qaCardColorBtn"><span style="display:flex;align-items:center;gap:7px"><span class="color-dot" id="qaCardColorDot" style="background:#ab9df2"></span><span id="qaCardColorLbl">#ab9df2</span></span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="span-2 cc-design-divider">Visual e Posições</div>
+        <div class="field-group"><label>Cor Principal</label><button type="button" class="custom-select-btn" id="qaCardColorBtn"><span style="display:flex;align-items:center;gap:7px"><span class="color-dot" id="qaCardColorDot" style="background:#820AD1"></span><span id="qaCardColorLbl">#820AD1</span></span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group"><label>Cor Secundária</label><button type="button" class="custom-select-btn" id="qaCardColor2Btn"><span style="display:flex;align-items:center;gap:7px"><span class="color-dot" id="qaCardColor2Dot" style="background:#4E078A"></span><span id="qaCardColor2Lbl">#4E078A</span></span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group"><label>Logo</label><button type="button" class="custom-select-btn" id="qaCardLogoBtn"><span id="qaCardLogoLbl">Nubank</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group"><label>Posição da Logo</label><button type="button" class="custom-select-btn" id="qaCardLogoPosBtn"><span id="qaCardLogoPosLbl">Sup. Esquerdo</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group"><label>Bandeira</label><button type="button" class="custom-select-btn" id="qaCardBrandBtn"><span id="qaCardBrandLbl">Mastercard</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group"><label>Posição da Bandeira</label><button type="button" class="custom-select-btn" id="qaCardBrandPosBtn"><span id="qaCardBrandPosLbl">Inf. Direito</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group"><label>Apelido no Cartão</label><input type="text" id="qaCardAlias" placeholder="Opcional" /></div>
+        <div class="field-group"><label>Posição do Apelido</label><button type="button" class="custom-select-btn" id="qaCardAliasPosBtn"><span id="qaCardAliasPosLbl">Oculto</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="field-group span-2"><div class="toggle-row" id="qaCardChipRow" style="padding:8px 10px"><strong style="font-size:0.82rem">Mostrar chip metálico e aproximação</strong><div class="custom-check checked" id="qaCardChipChk"></div></div></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" data-close="quickAddModal">Cancelar</button>
@@ -2186,27 +2499,6 @@
     </div>
   </div>
 
-  <!-- Filter Modal -->
-  <div class="modal-backdrop hidden" id="filterModal">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div class="card-title">Filtrar Lançamentos</div>
-        <button type="button" class="modal-close" data-close="filterModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      </div>
-      <div class="form-grid form-grid-2">
-        <div class="field-group span-2"><label>Buscar</label><input type="text" id="fmSearch" placeholder="Descrição ou categoria..." /></div>
-        <div class="field-group"><label>Tipo</label><button type="button" class="custom-select-btn" id="fmTypeBtn"><span id="fmTypeLbl">Todos</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
-        <div class="field-group"><label>Categoria</label><button type="button" class="custom-select-btn" id="fmCatBtn"><span id="fmCatLbl">Todas</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
-        <div class="field-group"><label>Data Inicial</label><button type="button" class="custom-select-btn" id="fmStartBtn"><span id="fmStartLbl">Qualquer</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button></div>
-        <div class="field-group"><label>Data Final</label><button type="button" class="custom-select-btn" id="fmEndBtn"><span id="fmEndLbl">Qualquer</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button></div>
-      </div>
-      <div class="modal-footer split">
-        <button type="button" class="btn" id="btnFmClear">Limpar Filtros</button>
-        <button type="button" class="btn btn-primary" id="btnFmApply">Aplicar</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Invoice Detail Modal -->
   <div class="modal-backdrop hidden" id="invoiceModal">
     <div class="modal-dialog">
@@ -2221,6 +2513,45 @@
       <div class="modal-footer split">
         <button type="button" class="btn btn-danger" id="btnInvUndo">Desfazer Lançamento</button>
         <button type="button" class="btn" data-close="invoiceModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credit Card Detail Modal -->
+  <div class="modal-backdrop hidden" id="cardDetailModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="card-title" id="cdModalTitle">Cartão</div>
+          <div class="card-subtitle" id="cdModalSub">Detalhes do ciclo e compras</div>
+        </div>
+        <button type="button" class="modal-close" data-close="cardDetailModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="card-detail-hero" id="cdModalCard"></div>
+      <div class="card-detail-summary">
+        <div>
+          <div class="card-detail-amount tabular" id="cdModalAmount">R$ 0,00</div>
+          <div class="card-detail-meta" id="cdModalMeta">0 item(s) · Próx: R$ 0,00</div>
+        </div>
+        <span class="badge" id="cdModalDue">Venc. 10</span>
+      </div>
+      <div class="cycle-bar">
+        <button type="button" class="cycle-btn" id="cdCyclePrev" aria-label="Mês anterior"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button type="button" class="cycle-mid" id="cdCyclePick">Mês/Ano</button>
+        <button type="button" class="cycle-btn" id="cdCycleNext" aria-label="Próximo mês"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+      <div class="card-detail-actions">
+        <button type="button" class="btn btn-sm btn-primary" style="flex:1" id="cdBtnLaunch">Lançar Fatura</button>
+        <button type="button" class="btn btn-sm" id="cdBtnEdit">Editar</button>
+      </div>
+      <div class="card-detail-items-head">
+        <span>Itens do ciclo</span>
+        <span id="cdItemsCount">0</span>
+      </div>
+      <div class="compact-list" id="cdItemsList"></div>
+      <div class="modal-footer split">
+        <button type="button" class="btn btn-sm btn-primary" id="cdBtnAddPurchase">+ Compra</button>
+        <button type="button" class="btn" data-close="cardDetailModal">Fechar</button>
       </div>
     </div>
   </div>
@@ -2414,6 +2745,10 @@
     </div>
   </div>
 
+  <!-- Anchored Dropdown Picker Popover -->
+  <div class="picker-popover-backdrop hidden" id="pickerPopoverBackdrop"></div>
+  <div class="picker-popover hidden" id="pickerPopover" role="listbox"></div>
+
   <!-- Custom Color Picker Modal -->
   <div class="modal-backdrop hidden" id="colorPickerModal" style="z-index:320">
     <div class="modal-dialog" style="max-width:390px">
@@ -2552,7 +2887,7 @@
   (function () {
     "use strict";
 
-    const APP_VERSION = "3.1.3";
+    const APP_VERSION = "3.3.0";
     const STORAGE_KEY = "financas_data_v3";
     const WELCOME_KEY = "financas_welcome_seen_v2";
     const PAGE_SIZE = 15;
@@ -2565,11 +2900,40 @@
     const MONTH_SHORT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
     const MONTH_LONG = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     const OTHER_PAY_METHODS = ["PIX / Conta", "Débito Automático", "Boleto", "Dinheiro / Outros"];
-    const VIEW_LABELS = { minima: "Mínima", simples: "Simples", detalhada: "Detalhada" };
+    const VIEW_LABELS = { minima: "Mínima", simples: "Padrão" };
     const THEME_LABELS = { auto: "Automático", light: "Claro", dark: "Escuro" };
 
     const CHANGELOG_MD = [
       "# Changelog",
+      "",
+      "## 3.3.0 - 2026-12-31 - 05:29: 7 mudanças",
+      "",
+      "- Novo design realista dos cartões de crédito (Web e Android)",
+      "  - Cartões agora replicam cartões físicos reais com proporção oficial (`1.586:1`), gradiente, brilho sutil, chip metálico opcional e símbolo de aproximação",
+      "  - Posições de logo, bandeira e/ou apelido customizáveis entre os 4 cantos (com troca automática para evitar sobreposição) e pré-visualização ao vivo na criação e edição",
+      "- Presets e 11 logos/bandeiras vetoriais",
+      "  - Presets com cores reais dos bancos: Nubank (logo no canto superior esquerdo e bandeira no canto inferior direito), Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay e Personalizado",
+      "  - 11 logos/bandeiras vetoriais offline (SVG inline na Web e `Canvas`/`Path` no Android): Nubank, Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay, Visa, Mastercard, Amex e Hiper",
+      "- Janela de detalhes ao tocar no cartão",
+      "  - Exibe o cartão no topo e abaixo todas as informações e ações (vencimento, fatura atual, próximo mês, seletor de ciclo, `Lançar Fatura`, `Editar`, `+ Compra` e itens do ciclo clicáveis)",
+      "- Lista unificada de Compras nos Cartões",
+      "  - Passa a listar compras de todos os cartões com status calculado pelo ciclo de cada cartão, busca por nome do cartão e indicador colorido do cartão ao lado de cada descrição",
+      "- Erros/bugs corrigidos nesta versão: 0",
+      "  - Melhorias visuais e funcionais sincronizadas entre Web e Android",
+      "",
+      "## 3.2.0 - 2026-12-31 - 05:08: 6 mudanças",
+      "",
+      "- Remoção do modo de visualização Detalhada",
+      "  - Removidos formulário inline, tabela e barra de filtros exclusivos do modo Detalhado (Web e Android)",
+      "  - Preferências antigas salvas como `detalhada` são migradas automaticamente para o modo Padrão",
+      "- Renomeação da visualização Simples para Padrão",
+      "  - Rótulo atualizado em Configurações, documentação e comentários em Web e Android",
+      "- Barra de pesquisa com filtros integrados em Lançamentos Recentes",
+      "  - Botão e janela antiga de filtragem substituídos por uma barra de pesquisa com seletores de Tipo, Categoria, De e Até integrados",
+      "- Menus suspensos ancorados nos seletores",
+      "  - Seletores customizados agora abrem lista de opções logo abaixo do próprio botão (como um select nativo do navegador), invertendo automaticamente quando falta espaço inferior e com navegação por teclado na Web",
+      "- Erros/bugs corrigidos nesta versão: 0",
+      "  - Melhorias de interface e simplificação sincronizadas entre Web e Android",
       "",
       "## 3.1.3 - 2026-12-30 - 19:12: 3 mudanças",
       "",
@@ -2841,8 +3205,14 @@
         },
         transactions: [],
         creditCards: [
-          { id: 1, name: "Nubank", color: "#ab9df2", dueDay: 10, cycleMonth: ym },
-          { id: 2, name: "Mercado Pago", color: "#78dce8", dueDay: 15, cycleMonth: ym }
+          {
+            id: 1, name: "Nubank", color: "#820AD1", dueDay: 10, cycleMonth: ym,
+            design: { preset: "nubank", bg: "#820AD1", bg2: "#4E078A", textColor: "#FCFCFA", logo: "nubank", brand: "mastercard", alias: "", logoPos: "tl", brandPos: "br", aliasPos: "none", showChip: true }
+          },
+          {
+            id: 2, name: "Mercado Pago", color: "#009EE3", dueDay: 15, cycleMonth: ym,
+            design: { preset: "mercadopago", bg: "#009EE3", bg2: "#005F9E", textColor: "#FCFCFA", logo: "mercadopago", brand: "visa", alias: "", logoPos: "tl", brandPos: "br", aliasPos: "bl", showChip: true }
+          }
         ],
         creditPurchases: [],
         subscriptions: [],
@@ -2875,9 +3245,217 @@
       activeSig: null
     };
     let retroState = { mode: "month", key: currentYM(), stage: 0, stages: [], data: null };
-    let inlineDraft = { date: todayISO(), type: "expense" };
-    let qaDraft = { tab: "tx", txType: "expense", txDate: todayISO(), ccCardId: null, ccMonth: currentYM(), subDay: 10, subPay: "PIX / Conta", cardDue: 10, cardColor: "#ab9df2" };
+    let qaDraft = {
+      tab: "tx", txType: "expense", txDate: todayISO(), ccCardId: null, ccMonth: currentYM(),
+      subDay: 10, subPay: "PIX / Conta", cardDue: 10, cardColor: "#820AD1",
+      cardDesign: { preset: "nubank", bg: "#820AD1", bg2: "#4E078A", textColor: "#FCFCFA", logo: "nubank", brand: "mastercard", alias: "", logoPos: "tl", brandPos: "br", aliasPos: "none", showChip: true }
+    };
+    let activeCardDetailId = null;
     let editCtx = null;
+
+    // Realistic Credit Card Designs, Presets & 11 Inline SVGs
+    const CARD_CORNER_OPTIONS = [
+      { value: "tl", label: "Sup. Esquerdo" },
+      { value: "tr", label: "Sup. Direito" },
+      { value: "bl", label: "Inf. Esquerdo" },
+      { value: "br", label: "Inf. Direito" },
+      { value: "none", label: "Oculto" }
+    ];
+    const CARD_SVG_LABELS = {
+      none: "Nenhuma",
+      nubank: "Nubank",
+      mercadopago: "Mercado Pago",
+      santander: "Santander",
+      bb: "Banco do Brasil",
+      caixa: "Caixa Econômica Federal",
+      bradesco: "Bradesco",
+      picpay: "PicPay",
+      visa: "Visa",
+      mastercard: "Mastercard",
+      amex: "Amex",
+      hiper: "Hiper"
+    };
+    const CARD_SVG_OPTIONS = Object.keys(CARD_SVG_LABELS).map((k) => ({ value: k, label: CARD_SVG_LABELS[k] }));
+    const CARD_BRAND_SVGS = {
+      nubank: `<svg viewBox="0 0 64 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nubank"><path d="M8 29V15.5C8 9.7 12.2 6 17.5 6C22.8 6 27 9.7 27 15.5V29" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="M13.5 29V16C13.5 13 15.2 11 17.5 11C19.8 11 21.5 13 21.5 16V29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.68"/><path d="M35 7V20.5C35 26.3 39.2 30 44.5 30C49.8 30 54 26.3 54 20.5V7" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="M40.5 7V20C40.5 23 42.2 25 44.5 25C46.8 25 48.5 23 48.5 20V7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.68"/></svg>`,
+      mercadopago: `<svg viewBox="0 0 132 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mercado Pago"><ellipse cx="20" cy="17" rx="17" ry="11.5" stroke="currentColor" stroke-width="2.2"/><path d="M9.5 18.2C12.2 14.5 16 14 19 16.5L21 18.2C23.4 20.1 26.5 19.6 30.2 15.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.2 14.6L19.8 12L25.4 15.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="43" y="15.5" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" font-weight="800" letter-spacing="0.2">mercado</text><text x="43" y="26.5" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.3">pago</text></svg>`,
+      santander: `<svg viewBox="0 0 134 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Santander"><path d="M16 4C16 7.8 20.5 9.8 20.5 14C20.5 15.8 19.5 17.3 18 18.3C19.8 17.2 21.8 17.8 22.8 19.3C24.8 22.3 22 26.8 16 26.8C10 26.8 7.2 22.3 9.2 19.3C10.2 17.8 12.2 17.2 14 18.3C12.5 17.3 11.5 15.8 11.5 14C11.5 9.8 16 7.8 16 4Z" fill="currentColor"/><path d="M16 11.2C14.8 13.6 14.4 15.6 16 17.6C17.6 15.6 17.2 13.6 16 11.2Z" fill="currentColor" opacity="0.22"/><text x="31" y="22" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" letter-spacing="-0.2">Santander</text></svg>`,
+      bb: `<svg viewBox="0 0 118 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Banco do Brasil"><polygon points="18,3 33,17 18,31 3,17" fill="currentColor"/><path d="M18 8.5L26.5 17L18 25.5L9.5 17L18 8.5Z" fill="none" stroke="var(--cc-bg, #FFEF38)" stroke-width="2.4"/><path d="M12.5 17L23.5 17" stroke="var(--cc-bg, #FFEF38)" stroke-width="2.2"/><path d="M18 11.5L18 22.5" stroke="var(--cc-bg, #FFEF38)" stroke-width="2.2"/><text x="39" y="15.2" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.4">BANCO</text><text x="39" y="25.8" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.4">DO BRASIL</text></svg>`,
+      caixa: `<svg viewBox="0 0 108 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Caixa Econômica Federal"><text x="2" y="23.5" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="19.5" font-weight="900" font-style="italic" letter-spacing="0.4">CAIXA</text><path d="M68 8L79 16L68 24H74.5L85.5 16L74.5 8H68Z" fill="#F39200"/><path d="M98 8L87 16L98 24H91.5L80.5 16L91.5 8H98Z" fill="currentColor"/></svg>`,
+      bradesco: `<svg viewBox="0 0 128 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bradesco"><path d="M4 22.5C7 11.5 18 6.5 28 11.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M8.5 25C10.8 16.2 18.8 12.2 26.8 15.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/><rect x="13.8" y="18.2" width="2.4" height="8" rx="1.2" fill="currentColor"/><rect x="17.8" y="19.8" width="2.4" height="6.4" rx="1.2" fill="currentColor"/><text x="34" y="22.5" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" letter-spacing="-0.2">bradesco</text></svg>`,
+      picpay: `<svg viewBox="0 0 108 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="PicPay"><rect x="2" y="5" width="21" height="21" rx="5.5" stroke="currentColor" stroke-width="2.5"/><rect x="7" y="10" width="9" height="8" rx="2" fill="currentColor"/><rect x="16" y="6" width="6" height="6" rx="1.5" fill="currentColor"/><text x="30" y="22.5" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="800" letter-spacing="-0.4">PicPay</text></svg>`,
+      visa: `<svg viewBox="0 0 92 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Visa"><text x="4" y="24" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="900" font-style="italic" letter-spacing="1.2">VISA</text></svg>`,
+      mastercard: `<svg viewBox="0 0 56 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mastercard"><circle cx="21" cy="17" r="12.5" fill="#EB001B"/><circle cx="35" cy="17" r="12.5" fill="#F79E1B" fill-opacity="0.9"/><path d="M28 6.8A12.5 12.5 0 0 1 32.8 17A12.5 12.5 0 0 1 28 27.2A12.5 12.5 0 0 1 23.2 17A12.5 12.5 0 0 1 28 6.8Z" fill="#FF5F00"/></svg>`,
+      amex: `<svg viewBox="0 0 72 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Amex"><rect x="1.5" y="2" width="69" height="30" rx="5" fill="#006FCF" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/><text x="36" y="15.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" font-weight="900" letter-spacing="0.6">AMEX</text><text x="36" y="25.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="6.2" font-weight="700" letter-spacing="0.8">EXPRESS</text></svg>`,
+      hiper: `<svg viewBox="0 0 88 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Hiper"><rect x="1.5" y="3" width="85" height="26" rx="5" fill="#B31317" stroke="rgba(255,255,255,0.48)" stroke-width="1.2"/><text x="44" y="22.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="900" font-style="italic" letter-spacing="0.4">Hiper</text></svg>`
+    };
+    const CARD_PRESETS = [
+      { key: "nubank", label: "Nubank", bg: "#820AD1", bg2: "#4E078A", textColor: "#FCFCFA", logo: "nubank", brand: "mastercard", logoPos: "tl", brandPos: "br", aliasPos: "none", showChip: true },
+      { key: "mercadopago", label: "Mercado Pago", bg: "#009EE3", bg2: "#005F9E", textColor: "#FCFCFA", logo: "mercadopago", brand: "visa", logoPos: "tl", brandPos: "br", aliasPos: "bl", showChip: true },
+      { key: "santander", label: "Santander", bg: "#EC0000", bg2: "#9E0000", textColor: "#FCFCFA", logo: "santander", brand: "mastercard", logoPos: "tl", brandPos: "br", aliasPos: "bl", showChip: true },
+      { key: "bb", label: "Banco do Brasil", bg: "#FFEF38", bg2: "#F5C400", textColor: "#0038A8", logo: "bb", brand: "visa", logoPos: "tl", brandPos: "br", aliasPos: "bl", showChip: true },
+      { key: "caixa", label: "Caixa Econômica Federal", bg: "#005CA9", bg2: "#003B70", textColor: "#FCFCFA", logo: "caixa", brand: "visa", logoPos: "tl", brandPos: "br", aliasPos: "bl", showChip: true },
+      { key: "bradesco", label: "Bradesco", bg: "#CC092F", bg2: "#8A0620", textColor: "#FCFCFA", logo: "bradesco", brand: "visa", logoPos: "tl", brandPos: "br", aliasPos: "bl", showChip: true },
+      { key: "picpay", label: "PicPay", bg: "#11C76F", bg2: "#0A8A4B", textColor: "#FCFCFA", logo: "picpay", brand: "mastercard", logoPos: "tl", brandPos: "br", aliasPos: "bl", showChip: true },
+      { key: "custom", label: "Personalizado", bg: "#252329", bg2: "#141316", textColor: "#FCFCFA", logo: "none", brand: "mastercard", logoPos: "none", brandPos: "br", aliasPos: "tl", showChip: true }
+    ];
+
+    function getCardPreset(key) {
+      return CARD_PRESETS.find((p) => p.key === key) || CARD_PRESETS[CARD_PRESETS.length - 1];
+    }
+    function cardCornerLabel(pos) {
+      const f = CARD_CORNER_OPTIONS.find((o) => o.value === pos);
+      return f ? f.label : "Oculto";
+    }
+    function hexToRgbObj(hex) {
+      const clean = /^#[0-9a-fA-F]{6}$/.test(hex || "") ? hex.slice(1) : "820AD1";
+      return { r: parseInt(clean.slice(0, 2), 16), g: parseInt(clean.slice(2, 4), 16), b: parseInt(clean.slice(4, 6), 16) };
+    }
+    function darkenHex(hex, ratio) {
+      const { r, g, b } = hexToRgbObj(hex);
+      const k = Math.max(0, Math.min(1, 1 - (ratio || 0.34)));
+      const toH = (v) => Math.round(v * k).toString(16).padStart(2, "0");
+      return `#${toH(r)}${toH(g)}${toH(b)}`;
+    }
+    function contrastInk(hex) {
+      const { r, g, b } = hexToRgbObj(hex);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.62 ? "#1C1A20" : "#FCFCFA";
+    }
+    function detectCardPresetKey(name) {
+      const n = normText(name || "");
+      if (n.includes("nubank") || n === "nu") return "nubank";
+      if (n.includes("mercado pago") || n.includes("mercadopago")) return "mercadopago";
+      if (n.includes("santander")) return "santander";
+      if (n.includes("banco do brasil") || n === "bb") return "bb";
+      if (n.includes("caixa") || n.includes("cef")) return "caixa";
+      if (n.includes("bradesco")) return "bradesco";
+      if (n.includes("picpay") || n.includes("pic pay")) return "picpay";
+      return "custom";
+    }
+    function defaultCardDesign(name, fallbackColor) {
+      const pKey = detectCardPresetKey(name);
+      const p = getCardPreset(pKey);
+      if (pKey !== "custom") {
+        return {
+          preset: p.key, bg: p.bg, bg2: p.bg2, textColor: p.textColor,
+          logo: p.logo, brand: p.brand, alias: "",
+          logoPos: p.logoPos, brandPos: p.brandPos, aliasPos: p.aliasPos, showChip: true
+        };
+      }
+      const bg = /^#[0-9a-fA-F]{6}$/.test(fallbackColor || "") ? fallbackColor : "#252329";
+      return {
+        preset: "custom", bg, bg2: darkenHex(bg, 0.36), textColor: contrastInk(bg),
+        logo: "none", brand: "mastercard", alias: "",
+        logoPos: "none", brandPos: "br", aliasPos: "tl", showChip: true
+      };
+    }
+    function normalizeCardDesign(rawCard) {
+      const name = (rawCard && rawCard.name) || "Cartão";
+      const fallbackColor = (rawCard && rawCard.color) || "";
+      const base = defaultCardDesign(name, fallbackColor);
+      const d = rawCard && rawCard.design && typeof rawCard.design === "object" ? rawCard.design : null;
+      if (!d) return base;
+      const validCorners = new Set(["tl", "tr", "bl", "br", "none"]);
+      const presetKey = CARD_PRESETS.some((p) => p.key === d.preset) ? d.preset : base.preset;
+      const bg = /^#[0-9a-fA-F]{6}$/.test(d.bg || "") ? d.bg : base.bg;
+      const bg2 = /^#[0-9a-fA-F]{6}$/.test(d.bg2 || "") ? d.bg2 : darkenHex(bg, 0.36);
+      const textColor = /^#[0-9a-fA-F]{6}$/.test(d.textColor || "")
+        ? d.textColor
+        : (presetKey !== "custom" ? getCardPreset(presetKey).textColor : contrastInk(bg));
+      const logo = Object.prototype.hasOwnProperty.call(CARD_SVG_LABELS, d.logo) ? d.logo : base.logo;
+      const brand = Object.prototype.hasOwnProperty.call(CARD_SVG_LABELS, d.brand) ? d.brand : base.brand;
+      const logoPos = validCorners.has(d.logoPos) ? d.logoPos : base.logoPos;
+      const brandPos = validCorners.has(d.brandPos) ? d.brandPos : base.brandPos;
+      const aliasPos = validCorners.has(d.aliasPos) ? d.aliasPos : base.aliasPos;
+      const out = {
+        preset: presetKey, bg, bg2, textColor, logo, brand,
+        alias: String(d.alias || "").trim().slice(0, 24),
+        logoPos, brandPos, aliasPos,
+        showChip: d.showChip !== false
+      };
+      // Prevent accidental overlaps from edited/imported JSON
+      const used = new Set();
+      ["logoPos", "brandPos", "aliasPos"].forEach((k) => {
+        if (out[k] !== "none") {
+          if (used.has(out[k])) out[k] = "none";
+          else used.add(out[k]);
+        }
+      });
+      return out;
+    }
+    function cloneCardDesign(d) {
+      return { ...d };
+    }
+    function applyPresetToDesign(draft, presetKey) {
+      const p = getCardPreset(presetKey);
+      draft.preset = p.key;
+      draft.bg = p.bg;
+      draft.bg2 = p.bg2;
+      draft.textColor = p.textColor;
+      draft.logo = p.logo;
+      draft.brand = p.brand;
+      draft.logoPos = p.logoPos;
+      draft.brandPos = p.brandPos;
+      draft.aliasPos = p.aliasPos;
+      draft.showChip = p.showChip;
+    }
+    function setCardSlotPos(draft, slotKey, newPos) {
+      const prevPos = draft[slotKey];
+      if (prevPos === newPos) return;
+      if (newPos !== "none") {
+        ["logoPos", "brandPos", "aliasPos"].forEach((k) => {
+          if (k !== slotKey && draft[k] === newPos) {
+            draft[k] = prevPos;
+          }
+        });
+      }
+      draft[slotKey] = newPos;
+    }
+    let emvGradSeq = 0;
+    function renderRealCardHtml(card, overrideDesign, overrideName) {
+      const d = overrideDesign ? normalizeCardDesign({ name: overrideName || (card && card.name) || "Cartão", color: overrideDesign.bg, design: overrideDesign }) : normalizeCardDesign(card);
+      const aliasText = (d.alias || overrideName || (card && card.name) || "").trim();
+      const corners = [];
+      if (d.logoPos !== "none" && d.logo !== "none" && CARD_BRAND_SVGS[d.logo]) {
+        corners.push(`<div class="real-card-corner pos-${d.logoPos}"><span class="real-card-svg-wrap">${CARD_BRAND_SVGS[d.logo]}</span></div>`);
+      }
+      if (d.brandPos !== "none" && d.brand !== "none" && CARD_BRAND_SVGS[d.brand]) {
+        corners.push(`<div class="real-card-corner pos-${d.brandPos}"><span class="real-card-svg-wrap is-brand">${CARD_BRAND_SVGS[d.brand]}</span></div>`);
+      }
+      if (d.aliasPos !== "none" && aliasText) {
+        corners.push(`<div class="real-card-corner pos-${d.aliasPos}"><span class="real-card-alias">${esc(aliasText)}</span></div>`);
+      }
+      const gradId = `emvGold_${++emvGradSeq}`;
+      const chipHtml = d.showChip ? `
+        <div class="real-card-chip-row">
+          <svg class="real-card-chip" viewBox="0 0 42 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F2DFA6"/>
+                <stop offset="48%" stop-color="#D7B764"/>
+                <stop offset="100%" stop-color="#B08E3B"/>
+              </linearGradient>
+            </defs>
+            <rect width="42" height="32" rx="5.5" fill="url(#${gradId})"/>
+            <path d="M0 10.5H14M28 10.5H42M0 21.5H14M28 21.5H42M14 0V32M28 0V32M14 16H28" stroke="rgba(68,50,14,0.45)" stroke-width="1.2" fill="none"/>
+            <rect x="14" y="10.5" width="14" height="11" rx="2.5" stroke="rgba(68,50,14,0.45)" stroke-width="1.1" fill="none"/>
+          </svg>
+          <svg class="real-card-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <path d="M8.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M12.5 5.5a9 9 0 0 1 0 13"/>
+            <path d="M16.5 3a13 13 0 0 1 0 18"/>
+          </svg>
+        </div>` : "";
+      return `
+        <div class="real-card" style="--cc-bg:${esc(d.bg)};--cc-bg2:${esc(d.bg2)};--cc-fg:${esc(d.textColor)}">
+          <div class="real-card-sheen"></div>
+          <div class="real-card-inner">
+            ${chipHtml}
+            ${corners.join("")}
+          </div>
+        </div>`;
+    }
 
     function nextId() {
       state.nextId = (Number(state.nextId) || 1) + 1;
@@ -2917,12 +3495,15 @@
         cardIdMap.set(String(nid), nid);
         cardCycleMap.set(nid, cycleMonth);
         cardNameMap.set(normText(name), nid);
+        const rawColor = c && /^#[0-9a-fA-F]{6}$/.test(c.color || "") ? c.color : "";
+        const design = normalizeCardDesign({ name, color: rawColor, design: c && c.design });
         return {
           id: nid,
           name,
-          color: c && /^#[0-9a-fA-F]{6}$/.test(c.color || "") ? c.color : "#ab9df2",
+          color: design.bg,
           dueDay: Math.max(1, Math.min(31, Number(c && c.dueDay) || 10)),
-          cycleMonth
+          cycleMonth,
+          design
         };
       });
 
@@ -3234,22 +3815,170 @@
       });
     }
 
-    function openPicker(title, options, currentVal, onSelect) {
-      $("pickerTitle").textContent = title;
-      const list = $("pickerList");
-      list.innerHTML = "";
-      options.forEach((opt) => {
+    let activePickerState = null;
+
+    function closePickerPopover(restoreFocus = false) {
+      if (!activePickerState) return;
+      const st = activePickerState;
+      activePickerState = null;
+      const pop = $("pickerPopover");
+      const bd = $("pickerPopoverBackdrop");
+      pop.classList.add("hidden");
+      pop.classList.remove("open-up");
+      bd.classList.add("hidden");
+      pop.innerHTML = "";
+      if (st.anchor) {
+        st.anchor.classList.remove("picker-open");
+        st.anchor.removeAttribute("aria-expanded");
+        if (restoreFocus) st.anchor.focus();
+      }
+      window.removeEventListener("resize", st.onClose);
+      window.removeEventListener("scroll", st.onScroll, true);
+      document.removeEventListener("keydown", st.onKeyDown, true);
+    }
+
+    function openPicker(title, options, currentVal, onSelect, anchorEl) {
+      if (!anchorEl || typeof anchorEl.getBoundingClientRect !== "function") {
+        $("pickerTitle").textContent = title;
+        const list = $("pickerList");
+        list.innerHTML = "";
+        options.forEach((opt) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "picker-opt" + (String(opt.value) === String(currentVal) ? " selected" : "");
+          b.innerHTML = `<span>${esc(opt.label)}</span>${String(opt.value) === String(currentVal) ? `<span style="display:inline-flex;color:var(--primary)"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>` : ""}`;
+          b.addEventListener("click", () => {
+            closeModal("pickerModal");
+            onSelect(opt.value, opt.label);
+          });
+          list.appendChild(b);
+        });
+        openModal("pickerModal");
+        return;
+      }
+
+      if (activePickerState && activePickerState.anchor === anchorEl) {
+        closePickerPopover(false);
+        return;
+      }
+      closePickerPopover(false);
+
+      const pop = $("pickerPopover");
+      const bd = $("pickerPopoverBackdrop");
+      pop.innerHTML = "";
+      pop.setAttribute("aria-label", title);
+      const btns = [];
+      let focusIdx = -1;
+
+      options.forEach((opt, idx) => {
+        const isSel = String(opt.value) === String(currentVal);
+        if (isSel) focusIdx = idx;
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "picker-opt" + (String(opt.value) === String(currentVal) ? " selected" : "");
-        b.innerHTML = `<span>${esc(opt.label)}</span>${String(opt.value) === String(currentVal) ? `<span style="display:inline-flex;color:var(--primary)"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>` : ""}`;
+        b.setAttribute("role", "option");
+        b.setAttribute("aria-selected", isSel ? "true" : "false");
+        b.className = "picker-menu-opt" + (isSel ? " selected" : "");
+        b.innerHTML = `<span>${esc(opt.label)}</span>${isSel ? `<span style="display:inline-flex;color:var(--primary);flex-shrink:0"><svg class="ui-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>` : ""}`;
         b.addEventListener("click", () => {
-          closeModal("pickerModal");
+          closePickerPopover(false);
           onSelect(opt.value, opt.label);
         });
-        list.appendChild(b);
+        b.addEventListener("mouseenter", () => {
+          setFocus(idx);
+        });
+        pop.appendChild(b);
+        btns.push(b);
       });
-      openModal("pickerModal");
+
+      function setFocus(i) {
+        if (!btns.length) return;
+        const clamped = ((i % btns.length) + btns.length) % btns.length;
+        btns.forEach((el, j) => el.classList.toggle("kbd-focus", j === clamped));
+        focusIdx = clamped;
+      }
+
+      pop.style.left = "0px";
+      pop.style.top = "0px";
+      pop.style.minWidth = "";
+      pop.style.maxWidth = "calc(100vw - 16px)";
+      pop.style.maxHeight = "280px";
+      pop.classList.remove("hidden", "open-up");
+      bd.classList.remove("hidden");
+
+      const rect = anchorEl.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 8;
+      const gap = 5;
+
+      const minW = Math.min(Math.max(rect.width, 168), vw - margin * 2);
+      pop.style.minWidth = `${Math.round(minW)}px`;
+
+      const naturalH = pop.scrollHeight;
+      const spaceBelow = vh - rect.bottom - gap - margin;
+      const spaceAbove = rect.top - gap - margin;
+      const openUp = spaceBelow < Math.min(naturalH, 200) && spaceAbove > spaceBelow;
+      const maxH = Math.max(110, Math.min(280, openUp ? spaceAbove : spaceBelow));
+      pop.style.maxHeight = `${Math.floor(maxH)}px`;
+
+      const menuW = pop.offsetWidth;
+      const menuH = Math.min(pop.scrollHeight, maxH);
+
+      let left = rect.left;
+      if (left + menuW > vw - margin) left = Math.max(margin, rect.right - menuW);
+      if (left < margin) left = margin;
+
+      let top = openUp ? rect.top - gap - menuH : rect.bottom + gap;
+      if (top < margin) top = margin;
+
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+      pop.classList.toggle("open-up", openUp);
+
+      anchorEl.classList.add("picker-open");
+      anchorEl.setAttribute("aria-expanded", "true");
+
+      if (focusIdx >= 0 && btns[focusIdx]) {
+        btns[focusIdx].scrollIntoView({ block: "nearest" });
+      }
+
+      const onClose = () => closePickerPopover(false);
+      const onScroll = (e) => {
+        if (pop.contains(e.target)) return;
+        closePickerPopover(false);
+      };
+      const onKeyDown = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closePickerPopover(true);
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setFocus(focusIdx < 0 ? 0 : focusIdx + 1);
+          if (btns[focusIdx]) btns[focusIdx].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setFocus(focusIdx < 0 ? btns.length - 1 : focusIdx - 1);
+          if (btns[focusIdx]) btns[focusIdx].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          setFocus(0);
+          if (btns[0]) btns[0].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "End") {
+          e.preventDefault();
+          setFocus(btns.length - 1);
+          if (btns[focusIdx]) btns[focusIdx].scrollIntoView({ block: "nearest" });
+        } else if ((e.key === "Enter" || e.key === " ") && focusIdx >= 0 && btns[focusIdx]) {
+          e.preventDefault();
+          btns[focusIdx].click();
+        }
+      };
+
+      bd.onclick = () => closePickerPopover(false);
+      window.addEventListener("resize", onClose);
+      window.addEventListener("scroll", onScroll, true);
+      document.addEventListener("keydown", onKeyDown, true);
+      activePickerState = { anchor: anchorEl, onClose, onScroll, onKeyDown };
     }
 
     function openColorPicker(currentHex, onSelect) {
@@ -4597,16 +5326,13 @@
       if (filters.start) pills.push({ key: "start", label: `De: ${formatDateBR(filters.start)}` });
       if (filters.end) pills.push({ key: "end", label: `Até: ${formatDateBR(filters.end)}` });
       const row = $("activePills");
-      const badge = $("filterCountBadge");
       if (pills.length) {
-        badge.textContent = pills.length;
-        badge.classList.remove("hidden");
         row.classList.remove("hidden");
         row.innerHTML = pills.map((p) => `<span class="pill">${esc(p.label)}<button type="button" data-rmfilter="${p.key}"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`).join("");
         row.querySelectorAll("[data-rmfilter]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const k = btn.getAttribute("data-rmfilter");
-            if (k === "search") { filters.search = ""; $("filterSearch").value = ""; }
+            if (k === "search") { filters.search = ""; $("compactFilterSearch").value = ""; }
             if (k === "type") filters.type = "all";
             if (k === "category") filters.category = "all";
             if (k === "start") filters.start = "";
@@ -4616,14 +5342,22 @@
           });
         });
       } else {
-        badge.classList.add("hidden");
         row.classList.add("hidden");
         row.innerHTML = "";
       }
-      $("filterTypeLbl").textContent = filters.type === "all" ? "Todos" : (filters.type === "income" ? "Receitas" : "Despesas");
-      $("filterCatLbl").textContent = filters.category === "all" ? "Todas" : filters.category;
-      $("filterStartLbl").textContent = filters.start ? formatDateBR(filters.start) : "Qualquer";
-      $("filterEndLbl").textContent = filters.end ? formatDateBR(filters.end) : "Qualquer";
+
+      const csInput = $("compactFilterSearch");
+      if (csInput && document.activeElement !== csInput && csInput.value !== filters.search) csInput.value = filters.search;
+      $("btnClearCompactSearch").classList.toggle("hidden", !filters.search);
+      $("compactFilterTypeLbl").textContent = filters.type === "all" ? "Tipo" : (filters.type === "income" ? "Receitas" : "Despesas");
+      $("compactFilterTypeBtn").classList.toggle("active", filters.type !== "all");
+      $("compactFilterCatLbl").textContent = filters.category === "all" ? "Categoria" : filters.category;
+      $("compactFilterCatBtn").classList.toggle("active", filters.category !== "all");
+      $("compactFilterStartLbl").textContent = filters.start ? formatDateBR(filters.start) : "De";
+      $("compactFilterStartBtn").classList.toggle("active", Boolean(filters.start));
+      $("compactFilterEndLbl").textContent = filters.end ? formatDateBR(filters.end) : "Até";
+      $("compactFilterEndBtn").classList.toggle("active", Boolean(filters.end));
+      $("btnClearCompactFilters").classList.toggle("hidden", pills.length === 0);
     }
 
     let txGroupDraftDate = todayISO();
@@ -4735,7 +5469,7 @@
         <div class="field-group"><label>Categoria</label><input type="text" id="edCat" value="${esc(t.category)}" /></div>
         <div class="field-group"><label>Data</label><button type="button" class="custom-select-btn" id="edDateBtn"><span id="edDateLbl">${formatDateBR(t.date)}</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button></div>
       `;
-      $("edTypeBtn").onclick = () => openPicker("Tipo", [{ value: "expense", label: "Despesa" }, { value: "income", label: "Receita" }], draft.type, (v, l) => { draft.type = v; $("edTypeLbl").textContent = l; });
+      $("edTypeBtn").onclick = (e) => openPicker("Tipo", [{ value: "expense", label: "Despesa" }, { value: "income", label: "Receita" }], draft.type, (v, l) => { draft.type = v; $("edTypeLbl").textContent = l; }, e.currentTarget);
       $("edDateBtn").onclick = () => openDatePicker(draft.date, (iso) => { if (iso) { draft.date = iso; $("edDateLbl").textContent = formatDateBR(iso); } });
       openModal("editModal");
     }
@@ -4789,35 +5523,15 @@
         });
       }
 
-      // Detailed table
-      const tb = $("txTableBody");
-      if (!slice.length) {
-        tb.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum lançamento encontrado.</td></tr>`;
-      } else {
-        tb.innerHTML = "";
-        slice.forEach((item) => {
-          const tr = document.createElement("tr");
-          if (useGroup) {
-            tr.innerHTML = `<td class="tabular">${formatDateBR(item.latestDate)}</td><td><strong>${esc(item.desc)}</strong> <span class="badge purple">${item.count}x</span></td><td><span class="badge">${esc(item.category)}</span></td><td><span class="badge ${item.type}">${item.type === "income" ? "Receita" : "Despesa"}</span></td><td class="tabular ${item.type}" style="text-align:right;font-weight:750">${fmtMoney(item.total)}</td><td style="text-align:right"><button type="button" class="btn btn-sm">Ver</button></td>`;
-            tr.querySelector("button").addEventListener("click", () => item.count === 1 ? onTxClick(item.items[0]) : openTxGroupModal(item));
-          } else {
-            tr.innerHTML = `<td class="tabular">${formatDateBR(item.date)}</td><td><strong>${esc(item.desc)}</strong></td><td><span class="badge">${esc(item.category)}</span></td><td><span class="badge ${item.type}">${item.type === "income" ? "Receita" : "Despesa"}</span></td><td class="tabular ${item.type}" style="text-align:right;font-weight:750">${fmtMoney(item.amount)}</td><td style="text-align:right"><button type="button" class="btn btn-sm">Editar</button></td>`;
-            tr.querySelector("button").addEventListener("click", () => onTxClick(item));
-          }
-          tb.appendChild(tr);
-        });
-      }
-
       const pagHtml = display.length > PAGE_SIZE
         ? `<span>Página ${txPage} de ${totalPages} (${display.length} itens)</span><div style="display:flex;gap:6px"><button type="button" class="btn btn-sm" data-pag="prev" ${txPage <= 1 ? "disabled" : ""}><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg> Anterior</button><button type="button" class="btn btn-sm" data-pag="next" ${txPage >= totalPages ? "disabled" : ""}>Próxima <svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button></div>`
         : `<span>${display.length} item${display.length === 1 ? "" : "s"}</span>`;
-      [$("txPaginationCompact"), $("txPaginationDet")].forEach((el) => {
-        el.innerHTML = pagHtml;
-        el.querySelectorAll("[data-pag]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            txPage += btn.getAttribute("data-pag") === "next" ? 1 : -1;
-            renderOverview();
-          });
+      const pagEl = $("txPaginationCompact");
+      pagEl.innerHTML = pagHtml;
+      pagEl.querySelectorAll("[data-pag]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          txPage += btn.getAttribute("data-pag") === "next" ? 1 : -1;
+          renderOverview();
         });
       });
 
@@ -4878,14 +5592,95 @@
       showToast(`Fatura lançada nas despesas (${fmtMoney(tx.amount)})`);
     }
 
+    function renderCardDetailModal(c) {
+      if (!c) return;
+      const inv = cardInvoiceForMonth(c.id, c.cycleMonth);
+      const nxt = cardInvoiceForMonth(c.id, addMonthsYM(c.cycleMonth, 1));
+      const d = normalizeCardDesign(c);
+      $("cdModalTitle").textContent = c.name;
+      $("cdModalSub").textContent = `Ciclo ${formatYM(c.cycleMonth)} · ${getCardPreset(d.preset).label}`;
+      $("cdModalCard").innerHTML = renderRealCardHtml(c);
+      $("cdModalAmount").textContent = fmtMoney(inv.sum);
+      const amtRgb = hexToRgbObj(d.bg);
+      const amtLum = (0.299 * amtRgb.r + 0.587 * amtRgb.g + 0.114 * amtRgb.b) / 255;
+      const isDarkUi = document.documentElement.getAttribute("data-theme") !== "light";
+      const safeAmtColor = (!isDarkUi && amtLum > 0.62) || (isDarkUi && amtLum < 0.22) ? "var(--text)" : d.bg;
+      $("cdModalAmount").style.color = safeAmtColor;
+      $("cdModalDue").textContent = `Venc. ${c.dueDay}`;
+      $("cdModalMeta").textContent = `${inv.items.length} item(s) · Próx: ${fmtMoney(nxt.sum)}`;
+      $("cdCyclePick").textContent = formatYM(c.cycleMonth);
+      $("cdItemsCount").textContent = inv.items.length;
+
+      const list = $("cdItemsList");
+      list.innerHTML = "";
+      if (!inv.items.length) {
+        list.innerHTML = `<div class="empty-state" style="padding:16px 10px">Nenhuma compra ativa neste ciclo.</div>`;
+      } else {
+        inv.items.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "compact-item";
+          row.style.cursor = "pointer";
+          row.innerHTML = `
+            <div style="min-width:0;flex:1">
+              <div style="font-weight:700;font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.desc)}</div>
+              <div style="font-size:0.74rem;color:var(--text-muted)">${esc(it.category || "Outros")} · ${esc(it.instLabel)}</div>
+            </div>
+            <strong class="tabular" style="font-size:0.9rem;white-space:nowrap">${fmtMoney(it.amount)}</strong>
+          `;
+          row.addEventListener("click", () => {
+            closeModal("cardDetailModal");
+            openEditPurchaseModal(it.purchase);
+          });
+          list.appendChild(row);
+        });
+      }
+
+      $("cdCyclePrev").onclick = () => {
+        c.cycleMonth = addMonthsYM(c.cycleMonth, -1);
+        saveState(); renderCredit(); renderCardDetailModal(c);
+      };
+      $("cdCycleNext").onclick = () => {
+        c.cycleMonth = addMonthsYM(c.cycleMonth, 1);
+        saveState(); renderCredit(); renderCardDetailModal(c);
+      };
+      $("cdCyclePick").onclick = () => openMonthPicker(c.cycleMonth, (ym) => {
+        c.cycleMonth = ym;
+        saveState(); renderCredit(); renderCardDetailModal(c);
+      });
+      $("cdBtnLaunch").onclick = () => {
+        launchCardInvoice(c);
+        renderCardDetailModal(c);
+      };
+      $("cdBtnEdit").onclick = () => {
+        closeModal("cardDetailModal");
+        openEditCardModal(c);
+      };
+      $("cdBtnAddPurchase").onclick = () => {
+        selectedCardId = c.id;
+        closeModal("cardDetailModal");
+        openQuickAdd("cc");
+      };
+    }
+
+    function openCardDetailModal(c) {
+      activeCardDetailId = c.id;
+      renderCardDetailModal(c);
+      openModal("cardDetailModal");
+    }
+
     function openEditCardModal(c) {
-      const draft = { color: c.color, dueDay: c.dueDay };
+      const design = cloneCardDesign(normalizeCardDesign(c));
+      const draft = { dueDay: c.dueDay, design };
       editCtx = {
         type: "card", id: c.id,
         onSave: () => {
           const name = $("edCardName").value.trim();
           if (!name) { showToast("Informe o nome do cartão", "cancel"); return; }
-          c.name = name; c.color = draft.color; c.dueDay = draft.dueDay;
+          draft.design.alias = $("edCardAlias").value.trim().slice(0, 24);
+          c.name = name;
+          c.dueDay = draft.dueDay;
+          c.design = cloneCardDesign(draft.design);
+          c.color = c.design.bg;
           saveState(); closeModal("editModal"); renderAll(); showToast("Cartão atualizado");
         },
         onDelete: async () => {
@@ -4905,13 +5700,93 @@
         }
       };
       $("editModalTitle").textContent = "Editar Cartão";
+      const caretSvg = `<svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
       $("editModalBody").innerHTML = `
-        <div class="field-group span-2"><label>Nome</label><input type="text" id="edCardName" value="${esc(c.name)}" /></div>
-        <div class="field-group"><label>Vencimento</label><button type="button" class="custom-select-btn" id="edCardDueBtn"><span id="edCardDueLbl">Dia ${draft.dueDay}</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
-        <div class="field-group"><label>Cor</label><button type="button" class="custom-select-btn" id="edCardColorBtn"><span style="display:flex;align-items:center;gap:7px"><span class="color-dot" id="edCardColorDot" style="background:${draft.color}"></span><span id="edCardColorLbl">${draft.color}</span></span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button></div>
+        <div class="span-2 card-preview-box" id="edCardPreview"></div>
+        <div class="field-group span-2"><label>Preset de Design</label><button type="button" class="custom-select-btn" id="edCardPresetBtn"><span id="edCardPresetLbl"></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group"><label>Nome</label><input type="text" id="edCardName" value="${esc(c.name)}" /></div>
+        <div class="field-group"><label>Vencimento</label><button type="button" class="custom-select-btn" id="edCardDueBtn"><span id="edCardDueLbl">Dia ${draft.dueDay}</span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="span-2 cc-design-divider">Visual e Posições</div>
+        <div class="field-group"><label>Cor Principal</label><button type="button" class="custom-select-btn" id="edCardColorBtn"><span style="display:flex;align-items:center;gap:7px"><span class="color-dot" id="edCardColorDot"></span><span id="edCardColorLbl"></span></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group"><label>Cor Secundária</label><button type="button" class="custom-select-btn" id="edCardColor2Btn"><span style="display:flex;align-items:center;gap:7px"><span class="color-dot" id="edCardColor2Dot"></span><span id="edCardColor2Lbl"></span></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group"><label>Logo</label><button type="button" class="custom-select-btn" id="edCardLogoBtn"><span id="edCardLogoLbl"></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group"><label>Posição da Logo</label><button type="button" class="custom-select-btn" id="edCardLogoPosBtn"><span id="edCardLogoPosLbl"></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group"><label>Bandeira</label><button type="button" class="custom-select-btn" id="edCardBrandBtn"><span id="edCardBrandLbl"></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group"><label>Posição da Bandeira</label><button type="button" class="custom-select-btn" id="edCardBrandPosBtn"><span id="edCardBrandPosLbl"></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group"><label>Apelido no Cartão</label><input type="text" id="edCardAlias" value="${esc(draft.design.alias)}" placeholder="Opcional" /></div>
+        <div class="field-group"><label>Posição do Apelido</label><button type="button" class="custom-select-btn" id="edCardAliasPosBtn"><span id="edCardAliasPosLbl"></span><span class="custom-select-caret">${caretSvg}</span></button></div>
+        <div class="field-group span-2"><div class="toggle-row" id="edCardChipRow" style="padding:8px 10px"><strong style="font-size:0.82rem">Mostrar chip metálico e aproximação</strong><div class="custom-check" id="edCardChipChk"></div></div></div>
       `;
-      $("edCardDueBtn").onclick = () => openDayPicker(draft.dueDay, (d) => { draft.dueDay = d; $("edCardDueLbl").textContent = "Dia " + d; });
-      $("edCardColorBtn").onclick = () => openColorPicker(draft.color, (hex) => { draft.color = hex; $("edCardColorDot").style.background = hex; $("edCardColorLbl").textContent = hex; });
+      const syncPreview = () => {
+        const d = draft.design;
+        const nm = $("edCardName").value.trim() || c.name;
+        d.alias = $("edCardAlias").value.trim().slice(0, 24);
+        $("edCardPreview").innerHTML = renderRealCardHtml(c, d, nm);
+        $("edCardPresetLbl").textContent = getCardPreset(d.preset).label;
+        $("edCardDueLbl").textContent = "Dia " + draft.dueDay;
+        $("edCardColorDot").style.background = d.bg;
+        $("edCardColorLbl").textContent = d.bg.toUpperCase();
+        $("edCardColor2Dot").style.background = d.bg2;
+        $("edCardColor2Lbl").textContent = d.bg2.toUpperCase();
+        $("edCardLogoLbl").textContent = CARD_SVG_LABELS[d.logo] || "Nenhuma";
+        $("edCardLogoPosLbl").textContent = cardCornerLabel(d.logoPos);
+        $("edCardBrandLbl").textContent = CARD_SVG_LABELS[d.brand] || "Nenhuma";
+        $("edCardBrandPosLbl").textContent = cardCornerLabel(d.brandPos);
+        $("edCardAliasPosLbl").textContent = cardCornerLabel(d.aliasPos);
+        $("edCardChipChk").classList.toggle("checked", d.showChip);
+      };
+      $("edCardName").addEventListener("input", syncPreview);
+      $("edCardAlias").addEventListener("input", syncPreview);
+      $("edCardPresetBtn").onclick = (e) => openPicker("Preset de Design", CARD_PRESETS.map((p) => ({ value: p.key, label: p.label })), draft.design.preset, (v) => {
+        applyPresetToDesign(draft.design, v);
+        syncPreview();
+      }, e.currentTarget);
+      $("edCardDueBtn").onclick = () => openDayPicker(draft.dueDay, (d) => { draft.dueDay = d; syncPreview(); });
+      $("edCardColorBtn").onclick = () => openColorPicker(draft.design.bg, (hex) => {
+        draft.design.preset = "custom";
+        draft.design.bg = hex;
+        draft.design.bg2 = darkenHex(hex, 0.36);
+        draft.design.textColor = contrastInk(hex);
+        syncPreview();
+      });
+      $("edCardColor2Btn").onclick = () => openColorPicker(draft.design.bg2, (hex) => {
+        draft.design.preset = "custom";
+        draft.design.bg2 = hex;
+        syncPreview();
+      });
+      $("edCardLogoBtn").onclick = (e) => openPicker("Logo", CARD_SVG_OPTIONS, draft.design.logo, (v) => {
+        draft.design.logo = v;
+        if (v !== "none" && draft.design.logoPos === "none") {
+          const free = ["tl", "tr", "bl", "br"].find((k) => k !== draft.design.brandPos && k !== draft.design.aliasPos);
+          if (free) draft.design.logoPos = free;
+        }
+        syncPreview();
+      }, e.currentTarget);
+      $("edCardLogoPosBtn").onclick = (e) => openPicker("Posição da Logo", CARD_CORNER_OPTIONS, draft.design.logoPos, (v) => {
+        setCardSlotPos(draft.design, "logoPos", v);
+        syncPreview();
+      }, e.currentTarget);
+      $("edCardBrandBtn").onclick = (e) => openPicker("Bandeira", CARD_SVG_OPTIONS, draft.design.brand, (v) => {
+        draft.design.brand = v;
+        if (v !== "none" && draft.design.brandPos === "none") {
+          const free = ["br", "tr", "bl", "tl"].find((k) => k !== draft.design.logoPos && k !== draft.design.aliasPos);
+          if (free) draft.design.brandPos = free;
+        }
+        syncPreview();
+      }, e.currentTarget);
+      $("edCardBrandPosBtn").onclick = (e) => openPicker("Posição da Bandeira", CARD_CORNER_OPTIONS, draft.design.brandPos, (v) => {
+        setCardSlotPos(draft.design, "brandPos", v);
+        syncPreview();
+      }, e.currentTarget);
+      $("edCardAliasPosBtn").onclick = (e) => openPicker("Posição do Apelido", CARD_CORNER_OPTIONS, draft.design.aliasPos, (v) => {
+        setCardSlotPos(draft.design, "aliasPos", v);
+        syncPreview();
+      }, e.currentTarget);
+      $("edCardChipRow").onclick = () => {
+        draft.design.showChip = !draft.design.showChip;
+        syncPreview();
+      };
+      syncPreview();
       openModal("editModal");
     }
 
@@ -4948,7 +5823,7 @@
         <div class="field-group"><label>Mês Inicial</label><button type="button" class="custom-select-btn" id="edCpMonthBtn"><span id="edCpMonthLbl">${formatYM(draft.startMonth)}</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button></div>
         <div class="field-group"><label>Status</label><div class="toggle-row" id="edCpSettledRow" style="padding:7px 10px"><strong style="font-size:0.82rem">Quitada</strong><div class="custom-check ${draft.settled ? "checked" : ""}" id="edCpSettledChk"></div></div></div>
       `;
-      $("edCpCardBtn").onclick = () => openPicker("Cartão", state.creditCards.map((c) => ({ value: c.id, label: c.name })), draft.cardId, (v, l) => { draft.cardId = Number(v); $("edCpCardLbl").textContent = l; });
+      $("edCpCardBtn").onclick = (e) => openPicker("Cartão", state.creditCards.map((c) => ({ value: c.id, label: c.name })), draft.cardId, (v, l) => { draft.cardId = Number(v); $("edCpCardLbl").textContent = l; }, e.currentTarget);
       $("edCpMonthBtn").onclick = () => openMonthPicker(draft.startMonth, (ym) => { draft.startMonth = ym; $("edCpMonthLbl").textContent = formatYM(ym); });
       $("edCpSettledRow").onclick = () => { draft.settled = !draft.settled; $("edCpSettledChk").classList.toggle("checked", draft.settled); };
       openModal("editModal");
@@ -4969,39 +5844,17 @@
         totalNext += nxt.sum;
         totalCount += inv.items.length;
 
-        const el = document.createElement("div");
-        el.className = "cc-card" + (c.id === selectedCardId ? " selected" : "");
-        el.innerHTML = `
-          <div class="cc-card-top">
-            <div class="cc-card-name"><span class="color-dot" style="background:${c.color}"></span><span>${esc(c.name)}</span></div>
-            <span class="badge">Venc. ${c.dueDay}</span>
-          </div>
-          <div class="cc-card-amount tabular" style="color:${c.color}">${fmtMoney(inv.sum)}</div>
-          <div class="cc-card-meta">${inv.items.length} item(s) · Próx: ${fmtMoney(nxt.sum)}</div>
-          <div class="cycle-bar">
-            <button type="button" class="cycle-btn" data-step="-1"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
-            <button type="button" class="cycle-mid" data-pickmonth="1">${formatYM(c.cycleMonth)}</button>
-            <button type="button" class="cycle-btn" data-step="1"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
-          </div>
-          <div style="display:flex;gap:6px">
-            <button type="button" class="btn btn-sm btn-primary" style="flex:1" data-launch="1">Lançar Fatura</button>
-            <button type="button" class="btn btn-sm" data-editcard="1">Editar</button>
-          </div>
-        `;
-        el.addEventListener("click", (e) => {
-          if (e.target.closest("button")) return;
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "cc-deck-item" + (c.id === selectedCardId ? " selected" : "");
+        el.setAttribute("aria-label", `${c.name} — Fatura atual ${fmtMoney(inv.sum)}`);
+        el.title = `${c.name} · ${fmtMoney(inv.sum)} (toque para detalhes)`;
+        el.innerHTML = renderRealCardHtml(c);
+        el.addEventListener("click", () => {
           selectedCardId = c.id;
           renderCredit();
+          openCardDetailModal(c);
         });
-        el.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
-          c.cycleMonth = addMonthsYM(c.cycleMonth, Number(b.getAttribute("data-step")));
-          saveState(); renderCredit();
-        }));
-        el.querySelector("[data-pickmonth]").addEventListener("click", () => openMonthPicker(c.cycleMonth, (ym) => {
-          c.cycleMonth = ym; saveState(); renderCredit();
-        }));
-        el.querySelector("[data-launch]").addEventListener("click", () => launchCardInvoice(c));
-        el.querySelector("[data-editcard]").addEventListener("click", () => openEditCardModal(c));
         deck.appendChild(el);
       });
 
@@ -5026,17 +5879,20 @@
       $("ccKpiNext").textContent = fmtMoney(totalNext);
       $("badgeCredit").textContent = state.creditCards.length;
 
-      // Lista de compras filtrada
+      // Lista de compras de todos os cartões
       const selCard = state.creditCards.find((c) => c.id === selectedCardId);
       const q = normText(ccSearchTerm);
-      $("ccListTitle").textContent = selCard ? `Compras — ${selCard.name} (${formatYM(selCard.cycleMonth)})` : "Compras no Cartão";
+      $("ccListTitle").textContent = "Compras nos Cartões";
 
       const filtered = state.creditPurchases.filter((p) => {
-        if (selCard && p.cardId !== selCard.id) return false;
-        const refYm = selCard ? selCard.cycleMonth : currentYM();
+        const card = state.creditCards.find((c) => c.id === p.cardId);
+        const refYm = card ? card.cycleMonth : currentYM();
         if (ccFilter === "active" && !purchaseInstallmentForMonth(p, refYm)) return false;
         if (ccFilter === "future" && !isPurchaseFuture(p, refYm)) return false;
-        if (q && !normText(p.desc).includes(q) && !normText(p.category).includes(q)) return false;
+        if (q) {
+          const cardName = card ? card.name : "";
+          if (!normText(p.desc).includes(q) && !normText(p.category).includes(q) && !normText(cardName).includes(q)) return false;
+        }
         return true;
       });
 
@@ -5046,7 +5902,10 @@
       } else {
         listEl.innerHTML = "";
         filtered.forEach((p) => {
-          const refYm = selCard ? selCard.cycleMonth : currentYM();
+          const card = state.creditCards.find((c) => c.id === p.cardId);
+          const cardName = card ? card.name : "Cartão";
+          const cardColor = card ? (normalizeCardDesign(card).bg || card.color || "#820AD1") : "#820AD1";
+          const refYm = card ? card.cycleMonth : currentYM();
           const info = purchaseInstallmentForMonth(p, refYm);
           const fut = isPurchaseFuture(p, refYm);
           const fin = isPurchaseFinished(p, refYm);
@@ -5056,7 +5915,10 @@
           b.className = "compact-item" + (fin ? " muted" : "");
           b.innerHTML = `
             <div class="compact-main">
-              <div class="compact-title">${esc(p.desc)}</div>
+              <div class="cc-title-row">
+                <span class="cc-title-text">${esc(p.desc)}</span>
+                <span class="cc-card-tag" title="${esc(cardName)}"><span class="color-dot" style="background:${esc(cardColor)};width:8px;height:8px"></span><span class="cc-card-tag-name">${esc(cardName)}</span></span>
+              </div>
               <div class="compact-meta">
                 <span class="badge">${esc(p.category)}</span>
                 <span>Início ${formatYM(p.startMonth)}</span>
@@ -5170,7 +6032,7 @@
         <div class="field-group span-2"><div class="toggle-row" id="edSubActiveRow"><div class="toggle-info"><strong>Mensalidade Ativa</strong><span>Desative para pausar temporariamente</span></div><div class="custom-check ${draft.active ? "checked" : ""}" id="edSubActiveChk"></div></div></div>
       `;
       $("edSubDayBtn").onclick = () => openDayPicker(draft.dueDay, (d) => { draft.dueDay = d; $("edSubDayLbl").textContent = "Dia " + d; });
-      $("edSubPayBtn").onclick = () => openPicker("Forma de Pagamento", getPayMethodOptions(), draft.paymentMethod, (v, l) => { draft.paymentMethod = v; $("edSubPayLbl").textContent = l; });
+      $("edSubPayBtn").onclick = (e) => openPicker("Forma de Pagamento", getPayMethodOptions(), draft.paymentMethod, (v, l) => { draft.paymentMethod = v; $("edSubPayLbl").textContent = l; }, e.currentTarget);
       $("edSubActiveRow").onclick = () => { draft.active = !draft.active; $("edSubActiveChk").classList.toggle("checked", draft.active); };
       openModal("editModal");
     }
@@ -6517,7 +7379,7 @@
 
     function renderSettings() {
       $("setThemeLbl").textContent = THEME_LABELS[state.prefs.themeMode] || "Automático";
-      $("setViewLbl").textContent = VIEW_LABELS[state.prefs.viewMode] || "Simples";
+      $("setViewLbl").textContent = VIEW_LABELS[state.prefs.viewMode] || "Padrão";
       $("setCurrencyLbl").textContent = CURRENCIES[state.prefs.currency] || "R$ (BRL)";
       $("chkModCredit").classList.toggle("checked", state.prefs.modules.credit !== false);
       $("chkModSubs").classList.toggle("checked", state.prefs.modules.subscriptions !== false);
@@ -6561,6 +7423,26 @@
       $("qaBodySub").classList.toggle("hidden", tab !== "sub");
       $("qaBodyCard").classList.toggle("hidden", tab !== "card");
     }
+    function syncQaCardPreview() {
+      const d = qaDraft.cardDesign;
+      const nm = ($("qaCardName").value || "").trim() || getCardPreset(d.preset).label;
+      d.alias = ($("qaCardAlias").value || "").trim().slice(0, 24);
+      qaDraft.cardColor = d.bg;
+      $("qaCardPreview").innerHTML = renderRealCardHtml({ name: nm, color: d.bg, design: d }, d, nm);
+      $("qaCardPresetLbl").textContent = getCardPreset(d.preset).label;
+      $("qaCardDueLbl").textContent = "Dia " + qaDraft.cardDue;
+      $("qaCardColorDot").style.background = d.bg;
+      $("qaCardColorLbl").textContent = d.bg.toUpperCase();
+      $("qaCardColor2Dot").style.background = d.bg2;
+      $("qaCardColor2Lbl").textContent = d.bg2.toUpperCase();
+      $("qaCardLogoLbl").textContent = CARD_SVG_LABELS[d.logo] || "Nenhuma";
+      $("qaCardLogoPosLbl").textContent = cardCornerLabel(d.logoPos);
+      $("qaCardBrandLbl").textContent = CARD_SVG_LABELS[d.brand] || "Nenhuma";
+      $("qaCardBrandPosLbl").textContent = cardCornerLabel(d.brandPos);
+      $("qaCardAliasPosLbl").textContent = cardCornerLabel(d.aliasPos);
+      $("qaCardChipChk").classList.toggle("checked", d.showChip);
+    }
+
     function openQuickAdd(defaultTab) {
       const tab = defaultTab || (currentPage === "credit" ? "cc" : (currentPage === "subscriptions" ? "sub" : "tx"));
       qaDraft.txDate = todayISO();
@@ -6568,15 +7450,17 @@
       qaDraft.ccCardId = selectedCardId || (state.creditCards[0] ? state.creditCards[0].id : null);
       const c = state.creditCards.find((x) => x.id === qaDraft.ccCardId);
       qaDraft.ccMonth = c ? c.cycleMonth : currentYM();
+      qaDraft.cardDesign = cloneCardDesign(defaultCardDesign("Nubank", "#820AD1"));
+      qaDraft.cardColor = qaDraft.cardDesign.bg;
+      $("qaCardName").value = "";
+      $("qaCardAlias").value = "";
       $("qaTxDateLbl").textContent = formatDateBR(qaDraft.txDate);
       $("qaTxTypeLbl").textContent = "Despesa";
       $("qaCcCardLbl").textContent = c ? c.name : "Sem cartão";
       $("qaCcMonthLbl").textContent = formatYM(qaDraft.ccMonth);
       $("qaSubDayLbl").textContent = "Dia " + qaDraft.subDay;
       $("qaSubPayLbl").textContent = payMethodLabel(qaDraft.subPay);
-      $("qaCardDueLbl").textContent = "Dia " + qaDraft.cardDue;
-      $("qaCardColorDot").style.background = qaDraft.cardColor;
-      $("qaCardColorLbl").textContent = qaDraft.cardColor;
+      syncQaCardPreview();
       switchQaTab(tab);
       openModal("quickAddModal");
     }
@@ -6608,9 +7492,12 @@
       } else if (qaDraft.tab === "card") {
         const name = $("qaCardName").value.trim();
         if (!name) { showToast("Informe o nome do cartão", "cancel"); return; }
-        const nc = { id: nextId(), name, color: qaDraft.cardColor, dueDay: qaDraft.cardDue, cycleMonth: currentYM() };
+        qaDraft.cardDesign.alias = $("qaCardAlias").value.trim().slice(0, 24);
+        const design = cloneCardDesign(qaDraft.cardDesign);
+        const nc = { id: nextId(), name, color: design.bg, dueDay: qaDraft.cardDue, cycleMonth: currentYM(), design };
         state.creditCards.push(nc); selectedCardId = nc.id;
         $("qaCardName").value = "";
+        $("qaCardAlias").value = "";
         saveState(); closeModal("quickAddModal"); renderAll(); showToast("Cartão criado");
       }
     }
@@ -6635,63 +7522,85 @@
     $("btnQuickAddTop").addEventListener("click", () => openQuickAdd());
     document.querySelectorAll("#qaTabs .seg-btn").forEach((b) => b.addEventListener("click", () => switchQaTab(b.getAttribute("data-qatab"))));
     $("btnQaSave").addEventListener("click", saveQuickAdd);
-    $("qaTxTypeBtn").addEventListener("click", () => openPicker("Tipo", [{ value: "expense", label: "Despesa" }, { value: "income", label: "Receita" }], qaDraft.txType, (v, l) => { qaDraft.txType = v; $("qaTxTypeLbl").textContent = l; }));
+    $("qaTxTypeBtn").addEventListener("click", (e) => openPicker("Tipo", [{ value: "expense", label: "Despesa" }, { value: "income", label: "Receita" }], qaDraft.txType, (v, l) => { qaDraft.txType = v; $("qaTxTypeLbl").textContent = l; }, e.currentTarget));
     $("qaTxDateBtn").addEventListener("click", () => openDatePicker(qaDraft.txDate, (iso) => { if (iso) { qaDraft.txDate = iso; $("qaTxDateLbl").textContent = formatDateBR(iso); } }));
-    $("qaCcCardBtn").addEventListener("click", () => openPicker("Cartão", state.creditCards.map((c) => ({ value: c.id, label: c.name })), qaDraft.ccCardId, (v, l) => { qaDraft.ccCardId = Number(v); $("qaCcCardLbl").textContent = l; }));
+    $("qaCcCardBtn").addEventListener("click", (e) => openPicker("Cartão", state.creditCards.map((c) => ({ value: c.id, label: c.name })), qaDraft.ccCardId, (v, l) => { qaDraft.ccCardId = Number(v); $("qaCcCardLbl").textContent = l; }, e.currentTarget));
     $("qaCcMonthBtn").addEventListener("click", () => openMonthPicker(qaDraft.ccMonth, (ym) => { qaDraft.ccMonth = ym; $("qaCcMonthLbl").textContent = formatYM(ym); }));
     $("qaSubDayBtn").addEventListener("click", () => openDayPicker(qaDraft.subDay, (d) => { qaDraft.subDay = d; $("qaSubDayLbl").textContent = "Dia " + d; }));
-    $("qaSubPayBtn").addEventListener("click", () => openPicker("Pagamento", getPayMethodOptions(), qaDraft.subPay, (v, l) => { qaDraft.subPay = v; $("qaSubPayLbl").textContent = l; }));
-    $("qaCardDueBtn").addEventListener("click", () => openDayPicker(qaDraft.cardDue, (d) => { qaDraft.cardDue = d; $("qaCardDueLbl").textContent = "Dia " + d; }));
-    $("qaCardColorBtn").addEventListener("click", () => openColorPicker(qaDraft.cardColor, (hex) => { qaDraft.cardColor = hex; $("qaCardColorDot").style.background = hex; $("qaCardColorLbl").textContent = hex; }));
-
-    // Inline Tx Form
-    $("inlineTxDateLbl").textContent = formatDateBR(inlineDraft.date);
-    $("inlineTxDateBtn").addEventListener("click", () => openDatePicker(inlineDraft.date, (iso) => { if (iso) { inlineDraft.date = iso; $("inlineTxDateLbl").textContent = formatDateBR(iso); } }));
-    $("inlineTxTypeBtn").addEventListener("click", () => openPicker("Tipo", [{ value: "expense", label: "Despesa" }, { value: "income", label: "Receita" }], inlineDraft.type, (v, l) => { inlineDraft.type = v; $("inlineTxTypeLbl").textContent = l; }));
-    $("inlineTxForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const desc = $("inlineTxDesc").value.trim();
-      const amt = parseAmount($("inlineTxAmount").value);
-      if (!desc || amt <= 0) { showToast("Preencha descrição e valor", "cancel"); return; }
-      state.transactions.unshift({ id: nextId(), date: inlineDraft.date, desc, category: $("inlineTxCat").value.trim() || "Outros", type: inlineDraft.type, amount: amt });
-      $("inlineTxDesc").value = ""; $("inlineTxAmount").value = ""; $("inlineTxCat").value = "";
-      saveState(); renderAll(); showToast("Lançamento adicionado");
+    $("qaSubPayBtn").addEventListener("click", (e) => openPicker("Pagamento", getPayMethodOptions(), qaDraft.subPay, (v, l) => { qaDraft.subPay = v; $("qaSubPayLbl").textContent = l; }, e.currentTarget));
+    $("qaCardDueBtn").addEventListener("click", () => openDayPicker(qaDraft.cardDue, (d) => { qaDraft.cardDue = d; syncQaCardPreview(); }));
+    $("qaCardName").addEventListener("input", syncQaCardPreview);
+    $("qaCardAlias").addEventListener("input", syncQaCardPreview);
+    $("qaCardPresetBtn").addEventListener("click", (e) => openPicker("Preset de Design", CARD_PRESETS.map((p) => ({ value: p.key, label: p.label })), qaDraft.cardDesign.preset, (v) => {
+      applyPresetToDesign(qaDraft.cardDesign, v);
+      if (!$("qaCardName").value.trim() && v !== "custom") {
+        $("qaCardName").value = getCardPreset(v).label;
+      }
+      syncQaCardPreview();
+    }, e.currentTarget));
+    $("qaCardColorBtn").addEventListener("click", () => openColorPicker(qaDraft.cardDesign.bg, (hex) => {
+      qaDraft.cardDesign.preset = "custom";
+      qaDraft.cardDesign.bg = hex;
+      qaDraft.cardDesign.bg2 = darkenHex(hex, 0.36);
+      qaDraft.cardDesign.textColor = contrastInk(hex);
+      syncQaCardPreview();
+    }));
+    $("qaCardColor2Btn").addEventListener("click", () => openColorPicker(qaDraft.cardDesign.bg2, (hex) => {
+      qaDraft.cardDesign.preset = "custom";
+      qaDraft.cardDesign.bg2 = hex;
+      syncQaCardPreview();
+    }));
+    $("qaCardLogoBtn").addEventListener("click", (e) => openPicker("Logo", CARD_SVG_OPTIONS, qaDraft.cardDesign.logo, (v) => {
+      qaDraft.cardDesign.logo = v;
+      if (v !== "none" && qaDraft.cardDesign.logoPos === "none") {
+        const free = ["tl", "tr", "bl", "br"].find((k) => k !== qaDraft.cardDesign.brandPos && k !== qaDraft.cardDesign.aliasPos);
+        if (free) qaDraft.cardDesign.logoPos = free;
+      }
+      syncQaCardPreview();
+    }, e.currentTarget));
+    $("qaCardLogoPosBtn").addEventListener("click", (e) => openPicker("Posição da Logo", CARD_CORNER_OPTIONS, qaDraft.cardDesign.logoPos, (v) => {
+      setCardSlotPos(qaDraft.cardDesign, "logoPos", v);
+      syncQaCardPreview();
+    }, e.currentTarget));
+    $("qaCardBrandBtn").addEventListener("click", (e) => openPicker("Bandeira", CARD_SVG_OPTIONS, qaDraft.cardDesign.brand, (v) => {
+      qaDraft.cardDesign.brand = v;
+      if (v !== "none" && qaDraft.cardDesign.brandPos === "none") {
+        const free = ["br", "tr", "bl", "tl"].find((k) => k !== qaDraft.cardDesign.logoPos && k !== qaDraft.cardDesign.aliasPos);
+        if (free) qaDraft.cardDesign.brandPos = free;
+      }
+      syncQaCardPreview();
+    }, e.currentTarget));
+    $("qaCardBrandPosBtn").addEventListener("click", (e) => openPicker("Posição da Bandeira", CARD_CORNER_OPTIONS, qaDraft.cardDesign.brandPos, (v) => {
+      setCardSlotPos(qaDraft.cardDesign, "brandPos", v);
+      syncQaCardPreview();
+    }, e.currentTarget));
+    $("qaCardAliasPosBtn").addEventListener("click", (e) => openPicker("Posição do Apelido", CARD_CORNER_OPTIONS, qaDraft.cardDesign.aliasPos, (v) => {
+      setCardSlotPos(qaDraft.cardDesign, "aliasPos", v);
+      syncQaCardPreview();
+    }, e.currentTarget));
+    $("qaCardChipRow").addEventListener("click", () => {
+      qaDraft.cardDesign.showChip = !qaDraft.cardDesign.showChip;
+      syncQaCardPreview();
     });
 
-    // Inline & Modal Filters
-    $("filterSearch").addEventListener("input", (e) => { filters.search = e.target.value; txPage = 1; renderOverview(); });
-    $("filterTypeBtn").addEventListener("click", () => openPicker("Tipo", [{ value: "all", label: "Todos" }, { value: "income", label: "Receitas" }, { value: "expense", label: "Despesas" }], filters.type, (v) => { filters.type = v; txPage = 1; renderOverview(); }));
-    $("filterCatBtn").addEventListener("click", () => openPicker("Categoria", [{ value: "all", label: "Todas" }, ...getAllCategories().map((c) => ({ value: c, label: c }))], filters.category, (v) => { filters.category = v; txPage = 1; renderOverview(); }));
-    $("filterStartBtn").addEventListener("click", () => openDatePicker(filters.start, (iso) => { filters.start = iso; txPage = 1; renderOverview(); }));
-    $("filterEndBtn").addEventListener("click", () => openDatePicker(filters.end, (iso) => { filters.end = iso; txPage = 1; renderOverview(); }));
-    $("btnClearFiltersInline").addEventListener("click", () => { filters = { search: "", type: "all", category: "all", start: "", end: "" }; $("filterSearch").value = ""; txPage = 1; renderOverview(); });
+    // Integrated Search Bar Filters
+    function clearAllTxFilters() {
+      filters = { search: "", type: "all", category: "all", start: "", end: "" };
+      $("compactFilterSearch").value = "";
+      txPage = 1;
+      renderOverview();
+    }
+    $("compactFilterSearch").addEventListener("input", (e) => { filters.search = e.target.value; txPage = 1; renderOverview(); });
+    $("btnClearCompactSearch").addEventListener("click", () => { filters.search = ""; $("compactFilterSearch").value = ""; txPage = 1; renderOverview(); $("compactFilterSearch").focus(); });
+    $("compactFilterTypeBtn").addEventListener("click", (e) => openPicker("Tipo", [{ value: "all", label: "Todos" }, { value: "income", label: "Receitas" }, { value: "expense", label: "Despesas" }], filters.type, (v) => { filters.type = v; txPage = 1; renderOverview(); }, e.currentTarget));
+    $("compactFilterCatBtn").addEventListener("click", (e) => openPicker("Categoria", [{ value: "all", label: "Todas" }, ...getAllCategories().map((c) => ({ value: c, label: c }))], filters.category, (v) => { filters.category = v; txPage = 1; renderOverview(); }, e.currentTarget));
+    $("compactFilterStartBtn").addEventListener("click", () => openDatePicker(filters.start, (iso) => { filters.start = iso; txPage = 1; renderOverview(); }));
+    $("compactFilterEndBtn").addEventListener("click", () => openDatePicker(filters.end, (iso) => { filters.end = iso; txPage = 1; renderOverview(); }));
+    $("btnClearCompactFilters").addEventListener("click", clearAllTxFilters);
 
-    let fmDraft = { ...filters };
-    $("btnOpenFilterModal").addEventListener("click", () => {
-      fmDraft = { ...filters };
-      $("fmSearch").value = fmDraft.search;
-      $("fmTypeLbl").textContent = fmDraft.type === "all" ? "Todos" : (fmDraft.type === "income" ? "Receitas" : "Despesas");
-      $("fmCatLbl").textContent = fmDraft.category === "all" ? "Todas" : fmDraft.category;
-      $("fmStartLbl").textContent = fmDraft.start ? formatDateBR(fmDraft.start) : "Qualquer";
-      $("fmEndLbl").textContent = fmDraft.end ? formatDateBR(fmDraft.end) : "Qualquer";
-      openModal("filterModal");
-    });
-    $("fmTypeBtn").addEventListener("click", () => openPicker("Tipo", [{ value: "all", label: "Todos" }, { value: "income", label: "Receitas" }, { value: "expense", label: "Despesas" }], fmDraft.type, (v, l) => { fmDraft.type = v; $("fmTypeLbl").textContent = l; }));
-    $("fmCatBtn").addEventListener("click", () => openPicker("Categoria", [{ value: "all", label: "Todas" }, ...getAllCategories().map((c) => ({ value: c, label: c }))], fmDraft.category, (v, l) => { fmDraft.category = v; $("fmCatLbl").textContent = l; }));
-    $("fmStartBtn").addEventListener("click", () => openDatePicker(fmDraft.start, (iso) => { fmDraft.start = iso; $("fmStartLbl").textContent = iso ? formatDateBR(iso) : "Qualquer"; }));
-    $("fmEndBtn").addEventListener("click", () => openDatePicker(fmDraft.end, (iso) => { fmDraft.end = iso; $("fmEndLbl").textContent = iso ? formatDateBR(iso) : "Qualquer"; }));
-    $("btnFmClear").addEventListener("click", () => { filters = { search: "", type: "all", category: "all", start: "", end: "" }; $("filterSearch").value = ""; txPage = 1; closeModal("filterModal"); renderOverview(); });
-    $("btnFmApply").addEventListener("click", () => { fmDraft.search = $("fmSearch").value; filters = { ...fmDraft }; $("filterSearch").value = filters.search; txPage = 1; closeModal("filterModal"); renderOverview(); });
-
-    // Donut toggle & sorting
+    // Donut toggle
     document.querySelectorAll("#donutModeSeg .seg-btn").forEach((b) => b.addEventListener("click", () => {
       state.prefs.donutMode = b.getAttribute("data-donut"); saveState(); renderDonutChart();
-    }));
-    document.querySelectorAll("th.sortable").forEach((th) => th.addEventListener("click", () => {
-      const k = th.getAttribute("data-sort");
-      if (sortKey === k) sortDir = sortDir === "asc" ? "desc" : "asc";
-      else { sortKey = k; sortDir = k === "date" ? "desc" : "asc"; }
-      renderOverview();
     }));
 
     // Invoice undo
@@ -6809,9 +7718,8 @@
     };
     const openPdfModal = () => { syncPdfModalUi(); openModal("pdfModal"); };
     $("btnOpenPdfTx").addEventListener("click", openPdfModal);
-    $("btnOpenPdfTxDet").addEventListener("click", openPdfModal);
     $("btnSettingsPdf").addEventListener("click", openPdfModal);
-    $("pdfScopeBtn").addEventListener("click", () => openPicker("Escopo do PDF", Object.entries(PDF_SCOPES).map(([value, label]) => ({ value, label })), pdfScope, (v) => { pdfScope = v; syncPdfModalUi(); }));
+    $("pdfScopeBtn").addEventListener("click", (e) => openPicker("Escopo do PDF", Object.entries(PDF_SCOPES).map(([value, label]) => ({ value, label })), pdfScope, (v) => { pdfScope = v; syncPdfModalUi(); }, e.currentTarget));
     $("togglePdfGroup").addEventListener("click", () => { pdfGroupSimilar = !pdfGroupSimilar; $("chkPdfGroup").classList.toggle("checked", pdfGroupSimilar); });
     $("btnPdfGenerate").addEventListener("click", () => {
       const title = $("pdfTitleInput").value.trim() || "Finanças";
@@ -6837,9 +7745,9 @@
     });
 
     // Settings Controls
-    $("setThemeBtn").addEventListener("click", () => openPicker("Tema Monokai Pro", Object.entries(THEME_LABELS).map(([value, label]) => ({ value, label })), state.prefs.themeMode, (v) => { state.prefs.themeMode = v; saveState(); applyTheme(); renderSettings(); renderCharts(); showToast(`Tema: ${THEME_LABELS[v]}`); }));
-    $("setViewBtn").addEventListener("click", () => openPicker("Modo de Visualização", Object.entries(VIEW_LABELS).map(([value, label]) => ({ value, label })), state.prefs.viewMode, (v) => { state.prefs.viewMode = v; saveState(); applyTheme(); renderAll(); showToast(`Visualização: ${VIEW_LABELS[v]}`); }));
-    $("setCurrencyBtn").addEventListener("click", () => openPicker("Moeda", Object.entries(CURRENCIES).map(([value, label]) => ({ value, label })), state.prefs.currency, (v) => { state.prefs.currency = v; saveState(); renderAll(); showToast(`Moeda alterada para ${v}`); }));
+    $("setThemeBtn").addEventListener("click", (e) => openPicker("Tema Monokai Pro", Object.entries(THEME_LABELS).map(([value, label]) => ({ value, label })), state.prefs.themeMode, (v) => { state.prefs.themeMode = v; saveState(); applyTheme(); renderSettings(); renderCharts(); showToast(`Tema: ${THEME_LABELS[v]}`); }, e.currentTarget));
+    $("setViewBtn").addEventListener("click", (e) => openPicker("Modo de Visualização", Object.entries(VIEW_LABELS).map(([value, label]) => ({ value, label })), state.prefs.viewMode, (v) => { state.prefs.viewMode = v; saveState(); applyTheme(); renderAll(); showToast(`Visualização: ${VIEW_LABELS[v]}`); }, e.currentTarget));
+    $("setCurrencyBtn").addEventListener("click", (e) => openPicker("Moeda", Object.entries(CURRENCIES).map(([value, label]) => ({ value, label })), state.prefs.currency, (v) => { state.prefs.currency = v; saveState(); renderAll(); showToast(`Moeda alterada para ${v}`); }, e.currentTarget));
     $("toggleModCredit").addEventListener("click", () => { state.prefs.modules.credit = !state.prefs.modules.credit; saveState(); renderSettings(); });
     $("toggleModSubs").addEventListener("click", () => { state.prefs.modules.subscriptions = !state.prefs.modules.subscriptions; saveState(); renderSettings(); });
     $("toggleGroupBeta").addEventListener("click", () => { state.prefs.groupTransactionsBeta = !state.prefs.groupTransactionsBeta; saveState(); renderSettings(); renderOverview(); });
@@ -6925,9 +7833,8 @@
 
     // CSV & Settings Shortcuts
     const CSV_SCOPES = { all: "Todos os Lançamentos", filtered: "Lançamentos Filtrados", credit: "Compras no Cartão", subscriptions: "Mensalidades" };
-    $("csvScopeBtn").addEventListener("click", () => openPicker("Escopo do CSV", Object.entries(CSV_SCOPES).map(([value, label]) => ({ value, label })), csvScope, (v, l) => { csvScope = v; $("csvScopeLbl").textContent = l; }));
+    $("csvScopeBtn").addEventListener("click", (e) => openPicker("Escopo do CSV", Object.entries(CSV_SCOPES).map(([value, label]) => ({ value, label })), csvScope, (v, l) => { csvScope = v; $("csvScopeLbl").textContent = l; }, e.currentTarget));
     $("btnExportCsv").addEventListener("click", () => exportCsv(csvScope));
-    $("btnExportCsvQuick").addEventListener("click", () => exportCsv("filtered"));
     $("btnSettingsSimilar").addEventListener("click", openSimilarPage);
     $("btnSettingsRetro").addEventListener("click", openRetroPicker);
     $("btnSettingsWelcome").addEventListener("click", () => openModal("welcomeModal"));

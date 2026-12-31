@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.3.0 - 2026-12-31 - 05:29: 7 mudanças
+
+- Novo design realista dos cartões de crédito (Web e Android)
+  - Cartões agora replicam cartões físicos reais com proporção oficial (`1.586:1`), gradiente, brilho sutil, chip metálico opcional e símbolo de aproximação
+  - Posições de logo, bandeira e/ou apelido customizáveis entre os 4 cantos (com troca automática para evitar sobreposição) e pré-visualização ao vivo na criação e edição
+- Presets e 11 logos/bandeiras vetoriais
+  - Presets com cores reais dos bancos: Nubank (logo no canto superior esquerdo e bandeira no canto inferior direito), Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay e Personalizado
+  - 11 logos/bandeiras vetoriais offline (SVG inline na Web e `Canvas`/`Path` no Android): Nubank, Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay, Visa, Mastercard, Amex e Hiper
+- Janela de detalhes ao tocar no cartão
+  - Exibe o cartão no topo e abaixo todas as informações e ações (vencimento, fatura atual, próximo mês, seletor de ciclo, `Lançar Fatura`, `Editar`, `+ Compra` e itens do ciclo clicáveis)
+- Lista unificada de Compras nos Cartões
+  - Passa a listar compras de todos os cartões com status calculado pelo ciclo de cada cartão, busca por nome do cartão e indicador colorido do cartão ao lado de cada descrição
+- Erros/bugs corrigidos nesta versão: 0
+  - Melhorias visuais e funcionais sincronizadas entre Web e Android
+
+## 3.2.0 - 2026-12-31 - 05:08: 6 mudanças
+
+- Remoção do modo de visualização Detalhada
+  - Removidos formulário inline, tabela e barra de filtros exclusivos do modo Detalhado (Web e Android)
+  - Preferências antigas salvas como `detalhada` são migradas automaticamente para o modo Padrão
+- Renomeação da visualização Simples para Padrão
+  - Rótulo atualizado em Configurações, documentação e comentários em Web e Android
+- Barra de pesquisa com filtros integrados em Lançamentos Recentes
+  - Botão e janela antiga de filtragem substituídos por uma barra de pesquisa com seletores de Tipo, Categoria, De e Até integrados
+- Menus suspensos ancorados nos seletores
+  - Seletores customizados agora abrem lista de opções logo abaixo do próprio botão (como um select nativo do navegador), invertendo automaticamente quando falta espaço inferior e com navegação por teclado na Web
+- Erros/bugs corrigidos nesta versão: 0
+  - Melhorias de interface e simplificação sincronizadas entre Web e Android
+
 ## 3.1.3 - 2026-12-30 - 19:12: 3 mudanças
 
 - Inversão das cores da logo (Web, Favicon e Android)

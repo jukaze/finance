@@ -37,6 +37,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
@@ -69,6 +70,7 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -104,7 +106,7 @@ import java.util.Set;
 
 public class Financas extends Activity {
 
-    public static final String APP_VERSION = "3.1.3";
+    public static final String APP_VERSION = "3.3.0";
     public static final String PREFS_NAME = "financas_prefs";
     public static final String DATA_FILE = "financas_data.json";
     public static final String NOTIF_CHANNEL_ID = "financas_reminders";
@@ -136,6 +138,31 @@ public class Financas extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 3.3.0 - 2026-12-31 - 05:29: 7 mudanças\n\n" +
+        "- Novo design realista dos cartões de crédito (Web e Android)\n" +
+        "  - Cartões agora replicam cartões físicos reais com proporção oficial (`1.586:1`), gradiente, brilho sutil, chip metálico opcional e símbolo de aproximação\n" +
+        "  - Posições de logo, bandeira e/ou apelido customizáveis entre os 4 cantos (com troca automática para evitar sobreposição) e pré-visualização ao vivo na criação e edição\n" +
+        "- Presets e 11 logos/bandeiras vetoriais\n" +
+        "  - Presets com cores reais dos bancos: Nubank (logo no canto superior esquerdo e bandeira no canto inferior direito), Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay e Personalizado\n" +
+        "  - 11 logos/bandeiras vetoriais offline (SVG inline na Web e `Canvas`/`Path` no Android): Nubank, Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay, Visa, Mastercard, Amex e Hiper\n" +
+        "- Janela de detalhes ao tocar no cartão\n" +
+        "  - Exibe o cartão no topo e abaixo todas as informações e ações (vencimento, fatura atual, próximo mês, seletor de ciclo, `Lançar Fatura`, `Editar`, `+ Compra` e itens do ciclo clicáveis)\n" +
+        "- Lista unificada de Compras nos Cartões\n" +
+        "  - Passa a listar compras de todos os cartões com status calculado pelo ciclo de cada cartão, busca por nome do cartão e indicador colorido do cartão ao lado de cada descrição\n" +
+        "- Erros/bugs corrigidos nesta versão: 0\n" +
+        "  - Melhorias visuais e funcionais sincronizadas entre Web e Android\n\n" +
+        "## 3.2.0 - 2026-12-31 - 05:08: 6 mudanças\n\n" +
+        "- Remoção do modo de visualização Detalhada\n" +
+        "  - Removidos formulário inline, tabela e barra de filtros exclusivos do modo Detalhado (Web e Android)\n" +
+        "  - Preferências antigas salvas como `detalhada` são migradas automaticamente para o modo Padrão\n" +
+        "- Renomeação da visualização Simples para Padrão\n" +
+        "  - Rótulo atualizado em Configurações, documentação e comentários em Web e Android\n" +
+        "- Barra de pesquisa com filtros integrados em Lançamentos Recentes\n" +
+        "  - Botão e janela antiga de filtragem substituídos por uma barra de pesquisa com seletores de Tipo, Categoria, De e Até integrados\n" +
+        "- Menus suspensos ancorados nos seletores\n" +
+        "  - Seletores customizados agora abrem lista de opções logo abaixo do próprio botão (como um select nativo do navegador), invertendo automaticamente quando falta espaço inferior e com navegação por teclado na Web\n" +
+        "- Erros/bugs corrigidos nesta versão: 0\n" +
+        "  - Melhorias de interface e simplificação sincronizadas entre Web e Android\n\n" +
         "## 3.1.3 - 2026-12-30 - 19:12: 3 mudanças\n\n" +
         "- Inversão das cores da logo (Web, Favicon e Android)\n" +
         "  - Fundo da logo alterado para `#19181A` na barra lateral (Web e Android), no favicon SVG e no ícone adaptativo `ic_launcher.xml`\n" +
@@ -655,9 +682,11 @@ public class Financas extends Activity {
             root.put("transactions", new JSONArray());
             JSONArray cards = new JSONArray();
             JSONObject c1 = new JSONObject();
-            c1.put("id", 1); c1.put("name", "Nubank"); c1.put("color", "#ab9df2"); c1.put("dueDay", 10); c1.put("cycleMonth", ym);
+            JSONObject d1 = defaultCardDesign("Nubank", "#820AD1");
+            c1.put("id", 1); c1.put("name", "Nubank"); c1.put("color", d1.optString("bg", "#820AD1")); c1.put("dueDay", 10); c1.put("cycleMonth", ym); c1.put("design", d1);
             JSONObject c2 = new JSONObject();
-            c2.put("id", 2); c2.put("name", "Mercado Pago"); c2.put("color", "#78dce8"); c2.put("dueDay", 15); c2.put("cycleMonth", ym);
+            JSONObject d2 = defaultCardDesign("Mercado Pago", "#009EE3");
+            c2.put("id", 2); c2.put("name", "Mercado Pago"); c2.put("color", d2.optString("bg", "#009EE3")); c2.put("dueDay", 15); c2.put("cycleMonth", ym); c2.put("design", d2);
             cards.put(c1); cards.put(c2);
             root.put("creditCards", cards);
             root.put("creditPurchases", new JSONArray());
@@ -719,7 +748,7 @@ public class Financas extends Activity {
                 dp.put("currency", isValidCurrency(rawCur) ? rawCur : "R$");
                 dp.put("donutMode", "income".equals(p.optString("donutMode")) ? "income" : "expense");
                 String vm = p.optString("viewMode", "simples");
-                dp.put("viewMode", ("minima".equals(vm) || "detalhada".equals(vm)) ? vm : "simples");
+                dp.put("viewMode", "minima".equals(vm) ? "minima" : "simples");
                 JSONObject m = p.optJSONObject("modules");
                 if (m != null) {
                     dp.getJSONObject("modules").put("credit", m.optBoolean("credit", true));
@@ -748,8 +777,8 @@ public class Financas extends Activity {
                 int nid = allocNormId(c.opt("id"), seqId, seenIds);
                 String name = c.optString("name", "Cartão").trim();
                 if (name.isEmpty()) name = "Cartão";
-                String color = c.optString("color", "#ab9df2");
-                if (!color.matches("^#[0-9a-fA-F]{6}$")) color = "#ab9df2";
+                String color = c.optString("color", "");
+                if (!color.matches("^#[0-9a-fA-F]{6}$")) color = "";
                 int dueDay = Math.max(1, Math.min(31, c.optInt("dueDay", 10)));
                 String cycle = c.optString("cycleMonth", "");
                 if (!cycle.matches("^\\d{4}-\\d{2}$")) cycle = currentYM();
@@ -757,12 +786,14 @@ public class Financas extends Activity {
                 cardIdMap.put(String.valueOf(nid), nid);
                 cardCycleMap.put(nid, cycle);
                 cardNameMap.put(normText(name), nid);
+                JSONObject design = normalizeCardDesign(name, color, c.optJSONObject("design"));
                 JSONObject nc = new JSONObject();
                 nc.put("id", nid);
                 nc.put("name", name);
-                nc.put("color", color);
+                nc.put("color", design.optString("bg", "#820AD1"));
                 nc.put("dueDay", dueDay);
                 nc.put("cycleMonth", cycle);
+                nc.put("design", design);
                 outCards.put(nc);
             }
             def.put("creditCards", outCards);
@@ -2461,37 +2492,130 @@ public class Financas extends Activity {
         holder[0] = showModal(title, null, body, footer);
     }
 
-    // Custom Dropdown Picker
+    // Custom Dropdown Picker (anchored popup menu below the clicked button)
     private void showPicker(String title, final String[] values, final String[] labels, String current, final StrCb onSelect) {
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        final FrameLayout[] holder = new FrameLayout[1];
+        showPicker(title, values, labels, current, onSelect, null);
+    }
+
+    private void showPicker(String title, final String[] values, final String[] labels, String current, final StrCb onSelect, View anchor) {
+        if (anchor == null || anchor.getWindowToken() == null) {
+            LinearLayout body = new LinearLayout(this);
+            body.setOrientation(LinearLayout.VERTICAL);
+            final FrameLayout[] holder = new FrameLayout[1];
+            for (int i = 0; i < values.length; i++) {
+                final String val = values[i];
+                boolean sel = val.equals(current);
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(dp(12), dp(11), dp(12), dp(11));
+                row.setBackground(roundRect(sel ? pal.primarySoft : pal.surfaceAlt, dp(9), sel ? pal.primary : pal.border, dp(1)));
+                TextView tv = new TextView(this);
+                tv.setText(labels[i]);
+                tv.setTextColor(sel ? pal.primary : pal.text);
+                tv.setTextSize(13.5f);
+                tv.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                row.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                if (sel) {
+                    row.addView(new SvgIconView(this, "check", pal.primary, 2.5f), new LinearLayout.LayoutParams(dp(16), dp(16)));
+                }
+                attachPressAnim(row);
+                row.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { closeModalView(holder[0]); onSelect.on(val); }
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.bottomMargin = dp(6);
+                body.addView(row, lp);
+            }
+            holder[0] = showModal(title, null, body, null);
+            return;
+        }
+
+        LinearLayout menu = new LinearLayout(this);
+        menu.setOrientation(LinearLayout.VERTICAL);
+        menu.setPadding(dp(5), dp(5), dp(5), dp(5));
+
+        final PopupWindow[] popHolder = new PopupWindow[1];
         for (int i = 0; i < values.length; i++) {
             final String val = values[i];
             boolean sel = val.equals(current);
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(12), dp(11), dp(12), dp(11));
-            row.setBackground(roundRect(sel ? pal.primarySoft : pal.surfaceAlt, dp(9), sel ? pal.primary : pal.border, dp(1)));
+            row.setPadding(dp(10), dp(9), dp(10), dp(9));
+            row.setBackground(roundRect(sel ? pal.primarySoft : Color.TRANSPARENT, dp(7), Color.TRANSPARENT, 0));
             TextView tv = new TextView(this);
             tv.setText(labels[i]);
             tv.setTextColor(sel ? pal.primary : pal.text);
             tv.setTextSize(13.5f);
             tv.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            tv.setSingleLine(true);
+            tv.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             if (sel) {
-                row.addView(new SvgIconView(this, "check", pal.primary, 2.5f), new LinearLayout.LayoutParams(dp(16), dp(16)));
+                SvgIconView chk = new SvgIconView(this, "check", pal.primary, 2.5f);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(14), dp(14));
+                clp.leftMargin = dp(8);
+                row.addView(chk, clp);
             }
             attachPressAnim(row);
             row.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) { closeModalView(holder[0]); onSelect.on(val); }
+                @Override public void onClick(View v) {
+                    if (popHolder[0] != null) popHolder[0].dismiss();
+                    onSelect.on(val);
+                }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = dp(6);
-            body.addView(row, lp);
+            if (i < values.length - 1) lp.bottomMargin = dp(2);
+            menu.addView(row, lp);
         }
-        holder[0] = showModal(title, null, body, null);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.addView(menu);
+
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackground(roundRect(pal.surface, dp(10), pal.borderStrong, dp(1)));
+        if (Build.VERSION.SDK_INT >= 21) frame.setElevation(dp(10));
+        frame.addView(scroll);
+
+        int[] loc = new int[2];
+        anchor.getLocationOnScreen(loc);
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        int screenW = dm.widthPixels;
+        int screenH = dm.heightPixels;
+        int margin = dp(8);
+        int gap = dp(5);
+
+        int minW = Math.max(anchor.getWidth(), dp(168));
+        int maxW = screenW - margin * 2;
+        frame.measure(
+            View.MeasureSpec.makeMeasureSpec(maxW, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        );
+        int popW = Math.min(maxW, Math.max(minW, frame.getMeasuredWidth() + dp(12)));
+        int naturalH = frame.getMeasuredHeight();
+        int spaceBelow = screenH - (loc[1] + anchor.getHeight()) - gap - margin;
+        int spaceAbove = loc[1] - gap - margin;
+        boolean openUp = spaceBelow < Math.min(naturalH, dp(180)) && spaceAbove > spaceBelow;
+        int maxH = Math.max(dp(110), Math.min(dp(260), openUp ? spaceAbove : spaceBelow));
+        int popH = Math.min(naturalH, maxH);
+
+        PopupWindow pop = new PopupWindow(frame, popW, popH, true);
+        pop.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        pop.setOutsideTouchable(true);
+        if (Build.VERSION.SDK_INT >= 21) pop.setElevation(dp(10));
+        popHolder[0] = pop;
+
+        int xOff = 0;
+        if (loc[0] + popW > screenW - margin) {
+            xOff = (screenW - margin - popW) - loc[0];
+        }
+        if (loc[0] + xOff < margin) {
+            xOff = margin - loc[0];
+        }
+        int yOff = openUp ? -(anchor.getHeight() + popH + gap) : gap;
+        pop.showAsDropDown(anchor, xOff, yOff);
     }
 
     // Custom Color Picker
@@ -3487,60 +3611,6 @@ public class Financas extends Activity {
         double bal = inc - exp;
         int rate = inc > 0 ? Math.max(-999, (int) Math.round((bal / inc) * 100)) : 0;
 
-        // Inline form in Detalhada mode
-        if ("detalhada".equals(viewMode())) {
-            LinearLayout fc = makeCard();
-            fc.addView(makeTitle("Novo Lançamento", 14.5f));
-            final String[] draftDate = {todayISO()};
-            final String[] draftType = {"expense"};
-            final EditText descEt = makeInput("Ex: Mercado, Salário...", "", InputType.TYPE_CLASS_TEXT);
-            final EditText catEt = makeInput("Ex: Alimentação", "", InputType.TYPE_CLASS_TEXT);
-            final EditText amtEt = makeInput("0,00", "", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-            final TextView dateBtn = makeSelectBtn(formatDateBR(draftDate[0]), null);
-            dateBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    showDatePicker(draftDate[0], new StrCb() {
-                        @Override public void on(String iso) {
-                            if (!iso.isEmpty()) { draftDate[0] = iso; dateBtn.setText(formatDateBR(iso)); }
-                        }
-                    });
-                }
-            });
-            final TextView typeBtn = makeSelectBtn("Despesa", null);
-            typeBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    showPicker("Tipo", new String[]{"expense", "income"}, new String[]{"Despesa", "Receita"}, draftType[0], new StrCb() {
-                        @Override public void on(String val) {
-                            draftType[0] = val;
-                            typeBtn.setText(("income".equals(val) ? "Receita" : "Despesa"));
-                        }
-                    });
-                }
-            });
-            LinearLayout r1 = new LinearLayout(this);
-            r1.addView(makeFieldGroup("Descrição", descEt), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.4f));
-            View sp1 = new View(this); r1.addView(sp1, new LinearLayout.LayoutParams(dp(8), 1));
-            r1.addView(makeFieldGroup("Valor", amtEt), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.9f));
-            fc.addView(r1);
-            LinearLayout r2 = new LinearLayout(this);
-            r2.addView(makeFieldGroup("Categoria", catEt), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            View sp2 = new View(this); r2.addView(sp2, new LinearLayout.LayoutParams(dp(8), 1));
-            r2.addView(makeFieldGroup("Tipo", typeBtn), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.9f));
-            View sp3 = new View(this); r2.addView(sp3, new LinearLayout.LayoutParams(dp(8), 1));
-            r2.addView(makeFieldGroup("Data", dateBtn), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            fc.addView(r2);
-            fc.addView(makeButton("+ Adicionar", true, new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    String d = descEt.getText().toString().trim();
-                    double a = parseAmount(amtEt.getText().toString());
-                    if (d.isEmpty() || a <= 0) { showToast("Preencha descrição e valor", "cancel"); return; }
-                    addTransaction(draftDate[0], d, catEt.getText().toString().trim(), draftType[0], a);
-                    showToast("Lançamento adicionado");
-                }
-            }));
-            contentContainer.addView(fc);
-        }
-
         // KPIs
         contentContainer.addView(makeKpiRow(
             "Receitas", fmtMoney(inc), pal.income, incN + (incN == 1 ? " entrada" : " entradas"),
@@ -3554,7 +3624,7 @@ public class Financas extends Activity {
         // Active filter pills
         addFilterPills();
 
-        // Charts (Simples / Detalhada)
+        // Charts (Padrão)
         if (!"minima".equals(viewMode())) {
             LinearLayout chartsWrap = new LinearLayout(this);
             chartsWrap.setOrientation(isWideLayout ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
@@ -3603,55 +3673,214 @@ public class Financas extends Activity {
         lhdr.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout lt = new LinearLayout(this);
         lt.setOrientation(LinearLayout.VERTICAL);
-        lt.addView(makeTitle("detalhada".equals(viewMode()) ? "Lançamentos (Detalhado)" : "Lançamentos Recentes", 14.5f));
+        lt.addView(makeTitle("Lançamentos Recentes", 14.5f));
         lt.addView(makeSub("Toque para editar, detalhar ou excluir"));
         lhdr.addView(lt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView pdfBtn = makeButton("PDF", false, new View.OnClickListener() {
             @Override public void onClick(View v) { showPdfExportModal(); }
         });
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        plp.rightMargin = dp(6);
-        lhdr.addView(pdfBtn, plp);
-        int activeF = countActiveFilters();
-        lhdr.addView(makeButton(activeF > 0 ? "Filtrar (" + activeF + ")" : "Filtrar", false, new View.OnClickListener() {
-            @Override public void onClick(View v) { showFilterModal(); }
-        }));
+        lhdr.addView(pdfBtn);
         LinearLayout.LayoutParams lhlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lhlp.bottomMargin = dp(10);
         listCard.addView(lhdr, lhlp);
 
-        if ("detalhada".equals(viewMode())) {
-            LinearLayout sortBar = new LinearLayout(this);
-            sortBar.setOrientation(LinearLayout.HORIZONTAL);
-            String[] sKeys = {"date", "desc", "category", "amount"};
-            String[] sLbls = {"Data", "Nome", "Cat.", "Valor"};
-            for (int i = 0; i < sKeys.length; i++) {
-                final String sk = sKeys[i];
-                boolean act = sk.equals(sortKey);
-                String arrow = act ? (sortAsc ? " (asc)" : " (desc)") : "";
-                TextView sb = makeStyledButton(sLbls[i] + arrow, act ? pal.primarySoft : pal.fieldBg, act ? pal.primary : pal.textMuted, act ? pal.primary : pal.border, new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        if (sk.equals(sortKey)) sortAsc = !sortAsc;
-                        else { sortKey = sk; sortAsc = !"date".equals(sk); }
-                        renderCurrentPage();
-                    }
-                });
-                sb.setTextSize(11);
-                sb.setPadding(dp(8), dp(5), dp(8), dp(5));
-                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                if (i < sKeys.length - 1) slp.rightMargin = dp(4);
-                sortBar.addView(sb, slp);
-            }
-            LinearLayout.LayoutParams sblp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            sblp.bottomMargin = dp(10);
-            listCard.addView(sortBar, sblp);
-        }
+        // Integrated search & filter bar
+        LinearLayout sfBar = new LinearLayout(this);
+        sfBar.setOrientation(LinearLayout.VERTICAL);
+        sfBar.setBackground(roundRect(pal.fieldBg, dp(10), pal.border, dp(1)));
 
+        LinearLayout sRow = new LinearLayout(this);
+        sRow.setOrientation(LinearLayout.HORIZONTAL);
+        sRow.setGravity(Gravity.CENTER_VERTICAL);
+        sRow.setPadding(dp(11), dp(2), dp(8), dp(2));
+
+        SvgIconView searchIco = new SvgIconView(this, "search", pal.textMuted, 2.1f);
+        LinearLayout.LayoutParams silp = new LinearLayout.LayoutParams(dp(15), dp(15));
+        silp.rightMargin = dp(8);
+        sRow.addView(searchIco, silp);
+
+        final EditText searchEt = new EditText(this);
+        searchEt.setHint("Buscar descrição ou categoria...");
+        searchEt.setHintTextColor(pal.textMuted);
+        searchEt.setTextColor(pal.text);
+        searchEt.setTextSize(13.5f);
+        searchEt.setSingleLine(true);
+        searchEt.setBackground(null);
+        searchEt.setPadding(0, dp(9), 0, dp(9));
+        searchEt.setInputType(InputType.TYPE_CLASS_TEXT);
+        searchEt.setText(filterSearch);
+        searchEt.setSelection(filterSearch.length());
+        sRow.addView(searchEt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        final FrameLayout clearSearchBtn = new FrameLayout(this);
+        clearSearchBtn.setVisibility(filterSearch.isEmpty() ? View.GONE : View.VISIBLE);
+        SvgIconView clearSearchIco = new SvgIconView(this, "close", pal.textMuted, 2.3f);
+        FrameLayout.LayoutParams csilp = new FrameLayout.LayoutParams(dp(12), dp(12), Gravity.CENTER);
+        clearSearchBtn.addView(clearSearchIco, csilp);
+        attachPressAnim(clearSearchBtn);
+        clearSearchBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                filterSearch = "";
+                txPage = 1;
+                searchEt.setText("");
+            }
+        });
+        sRow.addView(clearSearchBtn, new LinearLayout.LayoutParams(dp(26), dp(26)));
+        sfBar.addView(sRow);
+
+        View sfDiv = new View(this);
+        sfDiv.setBackgroundColor(pal.border);
+        sfBar.addView(sfDiv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+
+        HorizontalScrollView chipScroll = new HorizontalScrollView(this);
+        chipScroll.setHorizontalScrollBarEnabled(false);
+        chipScroll.setBackgroundColor(pal.surfaceAlt);
+        LinearLayout chipRow = new LinearLayout(this);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipRow.setGravity(Gravity.CENTER_VERTICAL);
+        chipRow.setPadding(dp(8), dp(7), dp(8), dp(7));
+
+        chipRow.addView(makeFilterChip(
+            "all".equals(filterType) ? "Tipo" : ("income".equals(filterType) ? "Receitas" : "Despesas"),
+            null, "chev_down", !"all".equals(filterType),
+            new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    showPicker("Tipo", new String[]{"all", "income", "expense"}, new String[]{"Todos", "Receitas", "Despesas"}, filterType, new StrCb() {
+                        @Override public void on(String val) { filterType = val; txPage = 1; renderCurrentPage(); }
+                    }, v);
+                }
+            }
+        ));
+        chipRow.addView(makeFilterChip(
+            "all".equals(filterCategory) ? "Categoria" : filterCategory,
+            null, "chev_down", !"all".equals(filterCategory),
+            new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    String[] cats = getAllCategories();
+                    String[] vals = new String[cats.length + 1];
+                    String[] lbls = new String[cats.length + 1];
+                    vals[0] = "all"; lbls[0] = "Todas";
+                    for (int i = 0; i < cats.length; i++) { vals[i + 1] = cats[i]; lbls[i + 1] = cats[i]; }
+                    showPicker("Categoria", vals, lbls, filterCategory, new StrCb() {
+                        @Override public void on(String val) { filterCategory = val; txPage = 1; renderCurrentPage(); }
+                    }, v);
+                }
+            }
+        ));
+        chipRow.addView(makeFilterChip(
+            filterStart.isEmpty() ? "De" : formatDateBR(filterStart),
+            "calendar", null, !filterStart.isEmpty(),
+            new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    showDatePicker(filterStart, new StrCb() {
+                        @Override public void on(String iso) { filterStart = iso; txPage = 1; renderCurrentPage(); }
+                    });
+                }
+            }
+        ));
+        chipRow.addView(makeFilterChip(
+            filterEnd.isEmpty() ? "Até" : formatDateBR(filterEnd),
+            "calendar", null, !filterEnd.isEmpty(),
+            new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    showDatePicker(filterEnd, new StrCb() {
+                        @Override public void on(String iso) { filterEnd = iso; txPage = 1; renderCurrentPage(); }
+                    });
+                }
+            }
+        ));
+        if (countActiveFilters() > 0) {
+            LinearLayout resetChip = new LinearLayout(this);
+            resetChip.setOrientation(LinearLayout.HORIZONTAL);
+            resetChip.setGravity(Gravity.CENTER_VERTICAL);
+            resetChip.setPadding(dp(8), dp(5), dp(8), dp(5));
+            SvgIconView ri = new SvgIconView(this, "close", pal.expense, 2.3f);
+            LinearLayout.LayoutParams rilp = new LinearLayout.LayoutParams(dp(11), dp(11));
+            rilp.rightMargin = dp(4);
+            resetChip.addView(ri, rilp);
+            TextView rt = new TextView(this);
+            rt.setText("Limpar");
+            rt.setTextColor(pal.expense);
+            rt.setTextSize(11.5f);
+            rt.setTypeface(Typeface.DEFAULT_BOLD);
+            resetChip.addView(rt);
+            attachPressAnim(resetChip);
+            resetChip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    filterSearch = ""; filterType = "all"; filterCategory = "all"; filterStart = ""; filterEnd = ""; txPage = 1;
+                    renderCurrentPage();
+                }
+            });
+            chipRow.addView(resetChip);
+        }
+        chipScroll.addView(chipRow);
+        sfBar.addView(chipScroll);
+
+        LinearLayout.LayoutParams sfblp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sfblp.bottomMargin = dp(10);
+        listCard.addView(sfBar, sfblp);
+
+        final LinearLayout txItemsWrap = new LinearLayout(this);
+        txItemsWrap.setOrientation(LinearLayout.VERTICAL);
+        populateTxItems(txItemsWrap, filtered);
+        listCard.addView(txItemsWrap);
+
+        searchEt.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                filterSearch = s.toString();
+                txPage = 1;
+                clearSearchBtn.setVisibility(filterSearch.isEmpty() ? View.GONE : View.VISIBLE);
+                populateTxItems(txItemsWrap, getFilteredTransactions());
+            }
+        });
+        contentContainer.addView(listCard);
+    }
+
+    private View makeFilterChip(String label, String leadIcon, String trailIcon, boolean active, View.OnClickListener onClick) {
+        LinearLayout chip = new LinearLayout(this);
+        chip.setOrientation(LinearLayout.HORIZONTAL);
+        chip.setGravity(Gravity.CENTER_VERTICAL);
+        chip.setPadding(dp(9), dp(5), dp(8), dp(5));
+        int fg = active ? pal.primary : pal.textSoft;
+        chip.setBackground(roundRect(active ? pal.primarySoft : pal.fieldBg, dp(7), active ? pal.primary : pal.border, dp(1)));
+        if (leadIcon != null) {
+            SvgIconView li = new SvgIconView(this, leadIcon, fg, 2.0f);
+            LinearLayout.LayoutParams lilp = new LinearLayout.LayoutParams(dp(12), dp(12));
+            lilp.rightMargin = dp(5);
+            chip.addView(li, lilp);
+        }
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setTextColor(fg);
+        tv.setTextSize(11.5f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setSingleLine(true);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        tv.setMaxWidth(dp(120));
+        chip.addView(tv);
+        if (trailIcon != null) {
+            SvgIconView ti = new SvgIconView(this, trailIcon, fg, 2.3f);
+            LinearLayout.LayoutParams tilp = new LinearLayout.LayoutParams(dp(12), dp(12));
+            tilp.leftMargin = dp(4);
+            chip.addView(ti, tilp);
+        }
+        attachPressAnim(chip);
+        chip.setOnClickListener(onClick);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = dp(5);
+        chip.setLayoutParams(lp);
+        return chip;
+    }
+
+    private void populateTxItems(LinearLayout target, List<JSONObject> filtered) {
+        target.removeAllViews();
         if (filtered.isEmpty()) {
             TextView emp = makeSub("Nenhum lançamento encontrado. Toque em + Novo para começar.");
             emp.setGravity(Gravity.CENTER);
             emp.setPadding(0, dp(18), 0, dp(18));
-            listCard.addView(emp);
+            target.addView(emp);
         } else if (groupBeta()) {
             List<TxGroup> groups = groupTransactions(filtered);
             int totalPages = Math.max(1, (int) Math.ceil(groups.size() / (double) PAGE_SIZE));
@@ -3661,7 +3890,7 @@ public class Financas extends Activity {
             for (int i = from; i < to; i++) {
                 final TxGroup g = groups.get(i);
                 boolean isInc = "income".equals(g.type);
-                listCard.addView(makeListItem(
+                target.addView(makeListItem(
                     g.desc,
                     g.count + "x · " + formatDateBR(g.latestDate) + " · " + g.category,
                     (isInc ? "+ " : "- ") + fmtMoney(g.total),
@@ -3674,7 +3903,7 @@ public class Financas extends Activity {
                     }
                 ));
             }
-            addPaginationBar(listCard, groups.size(), totalPages);
+            addPaginationBar(target, groups.size(), totalPages);
         } else {
             int totalPages = Math.max(1, (int) Math.ceil(filtered.size() / (double) PAGE_SIZE));
             if (txPage > totalPages) txPage = totalPages;
@@ -3683,7 +3912,7 @@ public class Financas extends Activity {
             for (int i = from; i < to; i++) {
                 final JSONObject t = filtered.get(i);
                 boolean isInc = "income".equals(t.optString("type"));
-                listCard.addView(makeListItem(
+                target.addView(makeListItem(
                     t.optString("desc"),
                     formatDateBR(t.optString("date")) + " · " + t.optString("category", "Outros"),
                     (isInc ? "+ " : "- ") + fmtMoney(t.optDouble("amount")),
@@ -3693,9 +3922,8 @@ public class Financas extends Activity {
                     }
                 ));
             }
-            addPaginationBar(listCard, filtered.size(), totalPages);
+            addPaginationBar(target, filtered.size(), totalPages);
         }
-        contentContainer.addView(listCard);
     }
 
     private int countActiveFilters() {
@@ -4012,7 +4240,7 @@ public class Financas extends Activity {
             @Override public void onClick(View v) {
                 showPicker("Tipo", new String[]{"expense", "income"}, new String[]{"Despesa", "Receita"}, draftType[0], new StrCb() {
                     @Override public void on(String val) { draftType[0] = val; typeBtn.setText(("income".equals(val) ? "Receita" : "Despesa")); }
-                });
+                }, v);
             }
         });
         final TextView dateBtn = makeSelectBtn(formatDateBR(draftDate[0]), null);
@@ -4063,77 +4291,6 @@ public class Financas extends Activity {
         });
         footer.addView(save);
         holder[0] = showModal("Editar Lançamento", null, body, footer);
-    }
-
-    private void showFilterModal() {
-        final String[] dType = {filterType};
-        final String[] dCat = {filterCategory};
-        final String[] dStart = {filterStart};
-        final String[] dEnd = {filterEnd};
-
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        final EditText sEt = makeInput("Descrição ou categoria...", filterSearch, InputType.TYPE_CLASS_TEXT);
-        final TextView tBtn = makeSelectBtn("all".equals(dType[0]) ? "Todos" : ("income".equals(dType[0]) ? "Receitas" : "Despesas"), null);
-        tBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                showPicker("Tipo", new String[]{"all", "income", "expense"}, new String[]{"Todos", "Receitas", "Despesas"}, dType[0], new StrCb() {
-                    @Override public void on(String val) { dType[0] = val; tBtn.setText(("all".equals(val) ? "Todos" : ("income".equals(val) ? "Receitas" : "Despesas"))); }
-                });
-            }
-        });
-        final TextView cBtn = makeSelectBtn("all".equals(dCat[0]) ? "Todas" : dCat[0], null);
-        cBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                String[] cats = getAllCategories();
-                String[] vals = new String[cats.length + 1];
-                String[] lbls = new String[cats.length + 1];
-                vals[0] = "all"; lbls[0] = "Todas";
-                for (int i = 0; i < cats.length; i++) { vals[i + 1] = cats[i]; lbls[i + 1] = cats[i]; }
-                showPicker("Categoria", vals, lbls, dCat[0], new StrCb() {
-                    @Override public void on(String val) { dCat[0] = val; cBtn.setText(("all".equals(val) ? "Todas" : val)); }
-                });
-            }
-        });
-        final TextView stBtn = makeSelectBtn(dStart[0].isEmpty() ? "Qualquer" : formatDateBR(dStart[0]), null);
-        stBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                showDatePicker(dStart[0], new StrCb() {
-                    @Override public void on(String iso) { dStart[0] = iso; stBtn.setText((iso.isEmpty() ? "Qualquer" : formatDateBR(iso))); }
-                });
-            }
-        });
-        final TextView enBtn = makeSelectBtn(dEnd[0].isEmpty() ? "Qualquer" : formatDateBR(dEnd[0]), null);
-        enBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                showDatePicker(dEnd[0], new StrCb() {
-                    @Override public void on(String iso) { dEnd[0] = iso; enBtn.setText((iso.isEmpty() ? "Qualquer" : formatDateBR(iso))); }
-                });
-            }
-        });
-        body.addView(makeFieldGroup("Buscar", sEt));
-        body.addView(makeFieldGroup("Tipo", tBtn));
-        body.addView(makeFieldGroup("Categoria", cBtn));
-        body.addView(makeFieldGroup("Data Inicial", stBtn));
-        body.addView(makeFieldGroup("Data Final", enBtn));
-
-        final FrameLayout[] holder = new FrameLayout[1];
-        LinearLayout footer = new LinearLayout(this);
-        footer.setGravity(Gravity.CENTER_VERTICAL);
-        footer.addView(makeButton("Limpar", false, new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                filterSearch = ""; filterType = "all"; filterCategory = "all"; filterStart = ""; filterEnd = ""; txPage = 1;
-                closeModalView(holder[0]); renderCurrentPage();
-            }
-        }));
-        footer.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        footer.addView(makeButton("Aplicar", true, new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                filterSearch = sEt.getText().toString().trim(); filterType = dType[0]; filterCategory = dCat[0]; filterStart = dStart[0]; filterEnd = dEnd[0]; txPage = 1;
-                closeModalView(holder[0]); renderCurrentPage();
-            }
-        }));
-        holder[0] = showModal("Filtrar Lançamentos", null, body, footer);
     }
 
     // Interactive Donut Chart View
@@ -4334,6 +4491,639 @@ public class Financas extends Activity {
     }
 
     // =====================================================
+    // DESIGN REALISTA DE CARTÃO, PRESETS E 11 LOGOS/BANDEIRAS
+    // =====================================================
+    private static final String[] CARD_CORNER_KEYS = {"tl", "tr", "bl", "br", "none"};
+    private static final String[] CARD_CORNER_LABELS = {"Sup. Esquerdo", "Sup. Direito", "Inf. Esquerdo", "Inf. Direito", "Oculto"};
+    private static final String[] CARD_SVG_KEYS = {"none", "nubank", "mercadopago", "santander", "bb", "caixa", "bradesco", "picpay", "visa", "mastercard", "amex", "hiper"};
+    private static final String[] CARD_SVG_LABELS = {"Nenhuma", "Nubank", "Mercado Pago", "Santander", "Banco do Brasil", "Caixa Econômica Federal", "Bradesco", "PicPay", "Visa", "Mastercard", "Amex", "Hiper"};
+    private static final String[] CARD_PRESET_KEYS = {"nubank", "mercadopago", "santander", "bb", "caixa", "bradesco", "picpay", "custom"};
+    private static final String[] CARD_PRESET_LABELS = {"Nubank", "Mercado Pago", "Santander", "Banco do Brasil", "Caixa Econômica Federal", "Bradesco", "PicPay", "Personalizado"};
+    private static final String[] CARD_PRESET_BG = {"#820AD1", "#009EE3", "#EC0000", "#FFEF38", "#005CA9", "#CC092F", "#11C76F", "#252329"};
+    private static final String[] CARD_PRESET_BG2 = {"#4E078A", "#005F9E", "#9E0000", "#F5C400", "#003B70", "#8A0620", "#0A8A4B", "#141316"};
+    private static final String[] CARD_PRESET_FG = {"#FCFCFA", "#FCFCFA", "#FCFCFA", "#0038A8", "#FCFCFA", "#FCFCFA", "#FCFCFA", "#FCFCFA"};
+    private static final String[] CARD_PRESET_LOGO = {"nubank", "mercadopago", "santander", "bb", "caixa", "bradesco", "picpay", "none"};
+    private static final String[] CARD_PRESET_BRAND = {"mastercard", "visa", "mastercard", "visa", "visa", "visa", "mastercard", "mastercard"};
+    private static final String[] CARD_PRESET_LOGO_POS = {"tl", "tl", "tl", "tl", "tl", "tl", "tl", "none"};
+    private static final String[] CARD_PRESET_BRAND_POS = {"br", "br", "br", "br", "br", "br", "br", "br"};
+    private static final String[] CARD_PRESET_ALIAS_POS = {"none", "bl", "bl", "bl", "bl", "bl", "bl", "tl"};
+
+    private int findCardPresetIdx(String key) {
+        if (key != null) {
+            for (int i = 0; i < CARD_PRESET_KEYS.length; i++) {
+                if (CARD_PRESET_KEYS[i].equals(key)) return i;
+            }
+        }
+        return CARD_PRESET_KEYS.length - 1;
+    }
+
+    private String cardPresetLabel(String key) {
+        return CARD_PRESET_LABELS[findCardPresetIdx(key)];
+    }
+
+    private String cardSvgLabel(String key) {
+        if (key != null) {
+            for (int i = 0; i < CARD_SVG_KEYS.length; i++) {
+                if (CARD_SVG_KEYS[i].equals(key)) return CARD_SVG_LABELS[i];
+            }
+        }
+        return "Nenhuma";
+    }
+
+    private boolean isValidCardSvg(String key) {
+        if (key == null) return false;
+        for (String k : CARD_SVG_KEYS) if (k.equals(key)) return true;
+        return false;
+    }
+
+    private boolean isValidCardCorner(String pos) {
+        if (pos == null) return false;
+        for (String k : CARD_CORNER_KEYS) if (k.equals(pos)) return true;
+        return false;
+    }
+
+    private String cardCornerLabel(String pos) {
+        if (pos != null) {
+            for (int i = 0; i < CARD_CORNER_KEYS.length; i++) {
+                if (CARD_CORNER_KEYS[i].equals(pos)) return CARD_CORNER_LABELS[i];
+            }
+        }
+        return "Oculto";
+    }
+
+    private String darkenHexColor(String hex, double ratio) {
+        int col = parseColorSafe(hex, Color.parseColor("#820AD1"));
+        double k = Math.max(0.0, Math.min(1.0, 1.0 - ratio));
+        int r = (int) Math.round(Color.red(col) * k);
+        int g = (int) Math.round(Color.green(col) * k);
+        int b = (int) Math.round(Color.blue(col) * k);
+        return String.format(Locale.US, "#%02X%02X%02X", r, g, b);
+    }
+
+    private String contrastInkHex(String hex) {
+        int col = parseColorSafe(hex, Color.parseColor("#820AD1"));
+        double lum = (0.299 * Color.red(col) + 0.587 * Color.green(col) + 0.114 * Color.blue(col)) / 255.0;
+        return lum > 0.62 ? "#1C1A20" : "#FCFCFA";
+    }
+
+    private String detectCardPresetKey(String name) {
+        String n = normText(name == null ? "" : name);
+        if (n.contains("nubank") || "nu".equals(n)) return "nubank";
+        if (n.contains("mercado pago") || n.contains("mercadopago")) return "mercadopago";
+        if (n.contains("santander")) return "santander";
+        if (n.contains("banco do brasil") || "bb".equals(n)) return "bb";
+        if (n.contains("caixa") || n.contains("cef")) return "caixa";
+        if (n.contains("bradesco")) return "bradesco";
+        if (n.contains("picpay") || n.contains("pic pay")) return "picpay";
+        return "custom";
+    }
+
+    private JSONObject defaultCardDesign(String name, String fallbackColor) {
+        String pKey = detectCardPresetKey(name);
+        int idx = findCardPresetIdx(pKey);
+        JSONObject d = new JSONObject();
+        try {
+            if (!"custom".equals(pKey)) {
+                d.put("preset", CARD_PRESET_KEYS[idx]);
+                d.put("bg", CARD_PRESET_BG[idx]);
+                d.put("bg2", CARD_PRESET_BG2[idx]);
+                d.put("textColor", CARD_PRESET_FG[idx]);
+                d.put("logo", CARD_PRESET_LOGO[idx]);
+                d.put("brand", CARD_PRESET_BRAND[idx]);
+                d.put("alias", "");
+                d.put("logoPos", CARD_PRESET_LOGO_POS[idx]);
+                d.put("brandPos", CARD_PRESET_BRAND_POS[idx]);
+                d.put("aliasPos", CARD_PRESET_ALIAS_POS[idx]);
+                d.put("showChip", true);
+            } else {
+                String bg = (fallbackColor != null && fallbackColor.matches("^#[0-9a-fA-F]{6}$")) ? fallbackColor : "#252329";
+                d.put("preset", "custom");
+                d.put("bg", bg);
+                d.put("bg2", darkenHexColor(bg, 0.36));
+                d.put("textColor", contrastInkHex(bg));
+                d.put("logo", "none");
+                d.put("brand", "mastercard");
+                d.put("alias", "");
+                d.put("logoPos", "none");
+                d.put("brandPos", "br");
+                d.put("aliasPos", "tl");
+                d.put("showChip", true);
+            }
+        } catch (JSONException ignored) {}
+        return d;
+    }
+
+    private JSONObject normalizeCardDesign(String name, String fallbackColor, JSONObject raw) {
+        JSONObject base = defaultCardDesign(name, fallbackColor);
+        if (raw == null) return base;
+        JSONObject out = new JSONObject();
+        try {
+            String pRaw = raw.optString("preset", base.optString("preset"));
+            String pKey = "custom";
+            for (String k : CARD_PRESET_KEYS) if (k.equals(pRaw)) { pKey = k; break; }
+            String bg = raw.optString("bg", base.optString("bg"));
+            if (!bg.matches("^#[0-9a-fA-F]{6}$")) bg = base.optString("bg");
+            String bg2 = raw.optString("bg2", "");
+            if (!bg2.matches("^#[0-9a-fA-F]{6}$")) bg2 = darkenHexColor(bg, 0.36);
+            String fg = raw.optString("textColor", "");
+            if (!fg.matches("^#[0-9a-fA-F]{6}$")) {
+                fg = !"custom".equals(pKey) ? CARD_PRESET_FG[findCardPresetIdx(pKey)] : contrastInkHex(bg);
+            }
+            String logo = raw.optString("logo", base.optString("logo"));
+            if (!isValidCardSvg(logo)) logo = base.optString("logo");
+            String brand = raw.optString("brand", base.optString("brand"));
+            if (!isValidCardSvg(brand)) brand = base.optString("brand");
+            String logoPos = raw.optString("logoPos", base.optString("logoPos"));
+            if (!isValidCardCorner(logoPos)) logoPos = base.optString("logoPos");
+            String brandPos = raw.optString("brandPos", base.optString("brandPos"));
+            if (!isValidCardCorner(brandPos)) brandPos = base.optString("brandPos");
+            String aliasPos = raw.optString("aliasPos", base.optString("aliasPos"));
+            if (!isValidCardCorner(aliasPos)) aliasPos = base.optString("aliasPos");
+            String alias = raw.optString("alias", "").trim();
+            if (alias.length() > 24) alias = alias.substring(0, 24);
+            boolean showChip = raw.optBoolean("showChip", true);
+
+            out.put("preset", pKey);
+            out.put("bg", bg);
+            out.put("bg2", bg2);
+            out.put("textColor", fg);
+            out.put("logo", logo);
+            out.put("brand", brand);
+            out.put("alias", alias);
+            out.put("logoPos", logoPos);
+            out.put("brandPos", brandPos);
+            out.put("aliasPos", aliasPos);
+            out.put("showChip", showChip);
+
+            // Evita sobreposição de cantos
+            Set<String> used = new HashSet<>();
+            String[] slotKeys = {"logoPos", "brandPos", "aliasPos"};
+            for (String sk : slotKeys) {
+                String pv = out.optString(sk, "none");
+                if (!"none".equals(pv)) {
+                    if (used.contains(pv)) out.put(sk, "none");
+                    else used.add(pv);
+                }
+            }
+        } catch (JSONException ignored) {}
+        return out;
+    }
+
+    private JSONObject copyCardDesign(JSONObject src) {
+        try {
+            return new JSONObject(src.toString());
+        } catch (Exception e) {
+            return defaultCardDesign("Cartão", "#820AD1");
+        }
+    }
+
+    private void applyCardPreset(JSONObject d, String presetKey) {
+        int idx = findCardPresetIdx(presetKey);
+        try {
+            d.put("preset", CARD_PRESET_KEYS[idx]);
+            d.put("bg", CARD_PRESET_BG[idx]);
+            d.put("bg2", CARD_PRESET_BG2[idx]);
+            d.put("textColor", CARD_PRESET_FG[idx]);
+            d.put("logo", CARD_PRESET_LOGO[idx]);
+            d.put("brand", CARD_PRESET_BRAND[idx]);
+            d.put("logoPos", CARD_PRESET_LOGO_POS[idx]);
+            d.put("brandPos", CARD_PRESET_BRAND_POS[idx]);
+            d.put("aliasPos", CARD_PRESET_ALIAS_POS[idx]);
+            d.put("showChip", true);
+        } catch (JSONException ignored) {}
+    }
+
+    private void setCardSlotPos(JSONObject d, String slotKey, String newPos) {
+        String prev = d.optString(slotKey, "none");
+        if (prev.equals(newPos)) return;
+        try {
+            if (!"none".equals(newPos)) {
+                String[] all = {"logoPos", "brandPos", "aliasPos"};
+                for (String k : all) {
+                    if (!k.equals(slotKey) && newPos.equals(d.optString(k, "none"))) {
+                        d.put(k, prev);
+                    }
+                }
+            }
+            d.put(slotKey, newPos);
+        } catch (JSONException ignored) {}
+    }
+
+    private String findFreeCardCorner(JSONObject d, String[] preferred, String other1, String other2) {
+        String o1 = d.optString(other1, "none");
+        String o2 = d.optString(other2, "none");
+        for (String c : preferred) {
+            if (!c.equals(o1) && !c.equals(o2)) return c;
+        }
+        return "none";
+    }
+
+    private int safeCardAmountColor(String bgHex) {
+        int bg = parseColorSafe(bgHex, pal.text);
+        double bgLum = (0.299 * Color.red(bg) + 0.587 * Color.green(bg) + 0.114 * Color.blue(bg)) / 255.0;
+        double uiLum = (0.299 * Color.red(pal.surface) + 0.587 * Color.green(pal.surface) + 0.114 * Color.blue(pal.surface)) / 255.0;
+        boolean darkUi = uiLum < 0.45;
+        if ((!darkUi && bgLum > 0.62) || (darkUi && bgLum < 0.22)) return pal.text;
+        return bg;
+    }
+
+    private class CreditCardView extends View {
+        private JSONObject design;
+        private String cardName;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path clipPath = new Path();
+        private final RectF cardRect = new RectF();
+
+        CreditCardView(Context ctx, JSONObject card) {
+            super(ctx);
+            this.cardName = card != null ? card.optString("name", "Cartão") : "Cartão";
+            this.design = normalizeCardDesign(
+                    this.cardName,
+                    card != null ? card.optString("color", "") : "",
+                    card != null ? card.optJSONObject("design") : null
+            );
+        }
+
+        void update(JSONObject newDesign, String newName) {
+            this.cardName = newName != null && !newName.trim().isEmpty() ? newName.trim() : "Cartão";
+            this.design = normalizeCardDesign(this.cardName, newDesign != null ? newDesign.optString("bg", "") : "", newDesign);
+            invalidate();
+        }
+
+        @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int w = MeasureSpec.getSize(widthMeasureSpec);
+            if (w <= 0) w = dp(300);
+            int h = Math.round(w / 1.586f);
+            setMeasuredDimension(w, h);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float r = dp(14);
+            cardRect.set(0, 0, w, h);
+            clipPath.reset();
+            clipPath.addRoundRect(cardRect, r, r, Path.Direction.CW);
+
+            int bg = parseColorSafe(design.optString("bg"), Color.parseColor("#820AD1"));
+            int bg2 = parseColorSafe(design.optString("bg2"), Color.parseColor("#4E078A"));
+            int fg = parseColorSafe(design.optString("textColor"), Color.parseColor("#FCFCFA"));
+
+            canvas.save();
+            canvas.clipPath(clipPath);
+
+            // Base gradient
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setShader(new LinearGradient(0, 0, w, h, bg, bg2, Shader.TileMode.CLAMP));
+            canvas.drawRect(cardRect, paint);
+
+            // Subtle sheen
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setShader(new RadialGradient(w * 0.16f, 0f, w * 0.85f,
+                    Color.argb(54, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP));
+            canvas.drawRect(cardRect, paint);
+
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setShader(new RadialGradient(w * 0.94f, h * 0.96f, w * 0.65f,
+                    Color.argb(52, 0, 0, 0), Color.argb(0, 0, 0, 0), Shader.TileMode.CLAMP));
+            canvas.drawRect(cardRect, paint);
+            paint.setShader(null);
+
+            float padX = w * 0.072f;
+            float padY = h * 0.088f;
+
+            // Optional EMV chip + contactless waves
+            if (design.optBoolean("showChip", true)) {
+                drawEmvChip(canvas, padX, h * 0.44f, w, fg);
+            }
+
+            // Corner slots
+            String logo = design.optString("logo", "none");
+            String logoPos = design.optString("logoPos", "none");
+            if (!"none".equals(logoPos) && !"none".equals(logo)) {
+                drawBrandInCorner(canvas, logo, logoPos, w, h, padX, padY, bg, fg, false);
+            }
+
+            String brand = design.optString("brand", "none");
+            String brandPos = design.optString("brandPos", "none");
+            if (!"none".equals(brandPos) && !"none".equals(brand)) {
+                drawBrandInCorner(canvas, brand, brandPos, w, h, padX, padY, bg, fg, true);
+            }
+
+            String aliasPos = design.optString("aliasPos", "none");
+            String alias = design.optString("alias", "").trim();
+            if (alias.isEmpty()) alias = cardName;
+            if (!"none".equals(aliasPos) && !alias.isEmpty()) {
+                drawAliasInCorner(canvas, alias.toUpperCase(Locale.ROOT), aliasPos, w, h, padX, padY, fg);
+            }
+
+            canvas.restore();
+
+            // Hairline border
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, dp(1)));
+            paint.setColor(Color.argb(38, 255, 255, 255));
+            canvas.drawRoundRect(new RectF(0.5f, 0.5f, w - 0.5f, h - 0.5f), r, r, paint);
+        }
+
+        private void drawEmvChip(Canvas c, float x, float centerY, float cardW, int fg) {
+            float cw = Math.max(dp(30), cardW * 0.135f);
+            float ch = cw * 0.75f;
+            float top = centerY - ch * 0.5f;
+            RectF cr = new RectF(x, top, x + cw, top + ch);
+            float rad = cw * 0.15f;
+
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setShader(new LinearGradient(cr.left, cr.top, cr.right, cr.bottom,
+                    new int[]{Color.parseColor("#F2DFA6"), Color.parseColor("#D7B764"), Color.parseColor("#B08E3B")},
+                    new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+            c.drawRoundRect(cr, rad, rad, paint);
+            paint.setShader(null);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, cw * 0.032f));
+            paint.setColor(Color.argb(115, 68, 50, 14));
+            c.drawRoundRect(cr, rad, rad, paint);
+            float lx1 = x + cw * 0.33f, lx2 = x + cw * 0.67f;
+            float ly1 = top + ch * 0.33f, ly2 = top + ch * 0.67f;
+            c.drawLine(x, ly1, lx1, ly1, paint);
+            c.drawLine(lx2, ly1, x + cw, ly1, paint);
+            c.drawLine(x, ly2, lx1, ly2, paint);
+            c.drawLine(lx2, ly2, x + cw, ly2, paint);
+            c.drawLine(lx1, top, lx1, top + ch, paint);
+            c.drawLine(lx2, top, lx2, top + ch, paint);
+            c.drawLine(lx1, centerY, lx2, centerY, paint);
+            c.drawRoundRect(new RectF(lx1, ly1, lx2, ly2), cw * 0.06f, cw * 0.06f, paint);
+
+            // Contactless arcs
+            float nfcX = x + cw + cardW * 0.032f;
+            paint.setColor(Color.argb(175, Color.red(fg), Color.green(fg), Color.blue(fg)));
+            paint.setStrokeWidth(Math.max(1.2f, cw * 0.055f));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            float[] radii = {cw * 0.14f, cw * 0.25f, cw * 0.36f};
+            for (float ar : radii) {
+                RectF ov = new RectF(nfcX - ar, centerY - ar, nfcX + ar, centerY + ar);
+                c.drawArc(ov, -40, 80, false, paint);
+            }
+        }
+
+        private void drawAliasInCorner(Canvas c, String text, String pos, float w, float h, float padX, float padY, int fg) {
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setColor(Color.argb(238, Color.red(fg), Color.green(fg), Color.blue(fg)));
+            paint.setTypeface(Typeface.DEFAULT_BOLD);
+            float ts = Math.max(dp(11), w * 0.041f);
+            paint.setTextSize(ts);
+            float maxW = w * 0.56f;
+            String drawTxt = text;
+            while (drawTxt.length() > 3 && paint.measureText(drawTxt) > maxW) {
+                drawTxt = drawTxt.substring(0, drawTxt.length() - 2) + "…";
+            }
+            boolean right = "tr".equals(pos) || "br".equals(pos);
+            boolean bottom = "bl".equals(pos) || "br".equals(pos);
+            paint.setTextAlign(right ? Paint.Align.RIGHT : Paint.Align.LEFT);
+            Paint.FontMetrics fm = paint.getFontMetrics();
+            float tx = right ? w - padX : padX;
+            float ty = bottom ? h - padY - fm.descent : padY - fm.ascent;
+            c.drawText(drawTxt, tx, ty, paint);
+        }
+
+        private void drawBrandInCorner(Canvas c, String key, String pos, float w, float h, float padX, float padY, int bg, int fg, boolean isBrand) {
+            float targetH = isBrand ? Math.max(dp(24), h * 0.165f) : Math.max(dp(22), h * 0.155f);
+            float vbW = 100f, vbH = 32f;
+            if ("nubank".equals(key)) { vbW = 64f; vbH = 36f; }
+            else if ("mercadopago".equals(key)) { vbW = 132f; vbH = 34f; }
+            else if ("santander".equals(key)) { vbW = 134f; vbH = 32f; }
+            else if ("bb".equals(key)) { vbW = 118f; vbH = 34f; }
+            else if ("caixa".equals(key)) { vbW = 108f; vbH = 32f; }
+            else if ("bradesco".equals(key)) { vbW = 128f; vbH = 32f; }
+            else if ("picpay".equals(key)) { vbW = 108f; vbH = 32f; }
+            else if ("visa".equals(key)) { vbW = 86f; vbH = 30f; }
+            else if ("mastercard".equals(key)) { vbW = 56f; vbH = 34f; }
+            else if ("amex".equals(key)) { vbW = 72f; vbH = 34f; }
+            else if ("hiper".equals(key)) { vbW = 88f; vbH = 32f; }
+
+            float s = targetH / vbH;
+            float maxW = isBrand ? w * 0.34f : w * 0.48f;
+            if (vbW * s > maxW) s = maxW / vbW;
+            float drawW = vbW * s;
+            float drawH = vbH * s;
+            boolean right = "tr".equals(pos) || "br".equals(pos);
+            boolean bottom = "bl".equals(pos) || "br".equals(pos);
+            float ox = right ? (w - padX - drawW) : padX;
+            float oy = bottom ? (h - padY - drawH) : padY;
+
+            c.save();
+            c.translate(ox, oy);
+            c.scale(s, s);
+            drawBrandVector(c, key, bg, fg);
+            c.restore();
+        }
+
+        private void drawBrandVector(Canvas c, String key, int bg, int fg) {
+            paint.reset();
+            paint.setAntiAlias(true);
+            if ("nubank".equals(key)) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setColor(fg);
+                paint.setStrokeWidth(4.2f);
+                Path p1 = new Path();
+                p1.moveTo(8, 29); p1.lineTo(8, 15.5f);
+                p1.cubicTo(8, 9.7f, 12.2f, 6, 17.5f, 6);
+                p1.cubicTo(22.8f, 6, 27, 9.7f, 27, 15.5f);
+                p1.lineTo(27, 29);
+                c.drawPath(p1, paint);
+                paint.setStrokeWidth(2.4f);
+                paint.setAlpha(175);
+                Path p1i = new Path();
+                p1i.moveTo(13.5f, 29); p1i.lineTo(13.5f, 16);
+                p1i.cubicTo(13.5f, 13, 15.2f, 11, 17.5f, 11);
+                p1i.cubicTo(19.8f, 11, 21.5f, 13, 21.5f, 16);
+                p1i.lineTo(21.5f, 29);
+                c.drawPath(p1i, paint);
+
+                paint.setAlpha(255);
+                paint.setStrokeWidth(4.2f);
+                Path p2 = new Path();
+                p2.moveTo(35, 7); p2.lineTo(35, 20.5f);
+                p2.cubicTo(35, 26.3f, 39.2f, 30, 44.5f, 30);
+                p2.cubicTo(49.8f, 30, 54, 26.3f, 54, 20.5f);
+                p2.lineTo(54, 7);
+                c.drawPath(p2, paint);
+                paint.setStrokeWidth(2.4f);
+                paint.setAlpha(175);
+                Path p2i = new Path();
+                p2i.moveTo(40.5f, 7); p2i.lineTo(40.5f, 20);
+                p2i.cubicTo(40.5f, 23, 42.2f, 25, 44.5f, 25);
+                p2i.cubicTo(46.8f, 25, 48.5f, 23, 48.5f, 20);
+                p2i.lineTo(48.5f, 7);
+                c.drawPath(p2i, paint);
+            } else if ("mercadopago".equals(key)) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(2.2f);
+                paint.setColor(fg);
+                c.drawOval(new RectF(3, 5.5f, 37, 28.5f), paint);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setStrokeJoin(Paint.Join.ROUND);
+                Path hs = new Path();
+                hs.moveTo(9.5f, 18.2f);
+                hs.cubicTo(12.2f, 14.5f, 16, 14, 19, 16.5f);
+                hs.lineTo(21, 18.2f);
+                hs.cubicTo(23.4f, 20.1f, 26.5f, 19.6f, 30.2f, 15.8f);
+                c.drawPath(hs, paint);
+                Path hs2 = new Path();
+                hs2.moveTo(14.2f, 14.6f); hs2.lineTo(19.8f, 12); hs2.lineTo(25.4f, 15.2f);
+                c.drawPath(hs2, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);
+                paint.setTextSize(10.5f);
+                c.drawText("mercado", 43, 15.5f, paint);
+                c.drawText("pago", 43, 26.5f, paint);
+            } else if ("santander".equals(key)) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(fg);
+                Path fl = new Path();
+                fl.moveTo(16, 4);
+                fl.cubicTo(16, 7.8f, 20.5f, 9.8f, 20.5f, 14);
+                fl.cubicTo(20.5f, 15.8f, 19.5f, 17.3f, 18, 18.3f);
+                fl.cubicTo(19.8f, 17.2f, 21.8f, 17.8f, 22.8f, 19.3f);
+                fl.cubicTo(24.8f, 22.3f, 22, 26.8f, 16, 26.8f);
+                fl.cubicTo(10, 26.8f, 7.2f, 22.3f, 9.2f, 19.3f);
+                fl.cubicTo(10.2f, 17.8f, 12.2f, 17.2f, 14, 18.3f);
+                fl.cubicTo(12.5f, 17.3f, 11.5f, 15.8f, 11.5f, 14);
+                fl.cubicTo(11.5f, 9.8f, 16, 7.8f, 16, 4);
+                fl.close();
+                c.drawPath(fl, paint);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);
+                paint.setTextSize(17f);
+                c.drawText("Santander", 31, 22, paint);
+            } else if ("bb".equals(key)) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(fg);
+                Path dm = new Path();
+                dm.moveTo(18, 3); dm.lineTo(33, 17); dm.lineTo(18, 31); dm.lineTo(3, 17); dm.close();
+                c.drawPath(dm, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setColor(bg);
+                paint.setStrokeWidth(2.4f);
+                Path dm2 = new Path();
+                dm2.moveTo(18, 8.5f); dm2.lineTo(26.5f, 17); dm2.lineTo(18, 25.5f); dm2.lineTo(9.5f, 17); dm2.close();
+                c.drawPath(dm2, paint);
+                c.drawLine(12.5f, 17, 23.5f, 17, paint);
+                c.drawLine(18, 11.5f, 18, 22.5f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(fg);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);
+                paint.setTextSize(9.5f);
+                c.drawText("BANCO", 39, 15.2f, paint);
+                c.drawText("DO BRASIL", 39, 25.8f, paint);
+            } else if ("caixa".equals(key)) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(fg);
+                paint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC));
+                paint.setTextSize(19.5f);
+                c.drawText("CAIXA", 2, 23.5f, paint);
+                paint.setColor(Color.parseColor("#F39200"));
+                Path xl = new Path();
+                xl.moveTo(68, 8); xl.lineTo(79, 16); xl.lineTo(68, 24); xl.lineTo(74.5f, 24); xl.lineTo(85.5f, 16); xl.lineTo(74.5f, 8); xl.close();
+                c.drawPath(xl, paint);
+                paint.setColor(fg);
+                Path xr = new Path();
+                xr.moveTo(98, 8); xr.lineTo(87, 16); xr.lineTo(98, 24); xr.lineTo(91.5f, 24); xr.lineTo(80.5f, 16); xr.lineTo(91.5f, 8); xr.close();
+                c.drawPath(xr, paint);
+            } else if ("bradesco".equals(key)) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setColor(fg);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setStrokeWidth(2.8f);
+                Path b1 = new Path();
+                b1.moveTo(4, 22.5f); b1.cubicTo(7, 11.5f, 18, 6.5f, 28, 11.5f);
+                c.drawPath(b1, paint);
+                paint.setStrokeWidth(2.4f);
+                paint.setAlpha(225);
+                Path b2 = new Path();
+                b2.moveTo(8.5f, 25); b2.cubicTo(10.8f, 16.2f, 18.8f, 12.2f, 26.8f, 15.8f);
+                c.drawPath(b2, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setAlpha(255);
+                c.drawRoundRect(new RectF(13.8f, 18.2f, 16.2f, 26.2f), 1.2f, 1.2f, paint);
+                c.drawRoundRect(new RectF(17.8f, 19.8f, 20.2f, 26.2f), 1.2f, 1.2f, paint);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);
+                paint.setTextSize(17f);
+                c.drawText("bradesco", 34, 22.5f, paint);
+            } else if ("picpay".equals(key)) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setColor(fg);
+                paint.setStrokeWidth(2.5f);
+                c.drawRoundRect(new RectF(2, 5, 23, 26), 5.5f, 5.5f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                c.drawRoundRect(new RectF(7, 10, 16, 18), 2f, 2f, paint);
+                c.drawRoundRect(new RectF(16, 6, 22, 12), 1.5f, 1.5f, paint);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);
+                paint.setTextSize(18.5f);
+                c.drawText("PicPay", 30, 22.5f, paint);
+            } else if ("visa".equals(key)) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(fg);
+                paint.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC));
+                paint.setTextSize(25f);
+                c.drawText("VISA", 4, 24, paint);
+            } else if ("mastercard".equals(key)) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.parseColor("#EB001B"));
+                c.drawCircle(21, 17, 12.5f, paint);
+                paint.setColor(Color.argb(230, 247, 158, 27));
+                c.drawCircle(35, 17, 12.5f, paint);
+                Path mid = new Path();
+                mid.addCircle(21, 17, 12.5f, Path.Direction.CW);
+                c.save();
+                c.clipPath(mid);
+                paint.setColor(Color.parseColor("#FF5F00"));
+                c.drawCircle(35, 17, 12.5f, paint);
+                c.restore();
+            } else if ("amex".equals(key)) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.parseColor("#006FCF"));
+                c.drawRoundRect(new RectF(1.5f, 2, 70.5f, 32), 5f, 5f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setColor(Color.argb(170, 255, 255, 255));
+                paint.setStrokeWidth(1.5f);
+                c.drawRoundRect(new RectF(1.5f, 2, 70.5f, 32), 5f, 5f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.WHITE);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);
+                paint.setTextAlign(Paint.Align.CENTER);
+                paint.setTextSize(10.2f);
+                c.drawText("AMEX", 36, 15.5f, paint);
+                paint.setTextSize(6.2f);
+                c.drawText("EXPRESS", 36, 25.5f, paint);
+            } else if ("hiper".equals(key)) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.parseColor("#B31317"));
+                c.drawRoundRect(new RectF(1.5f, 3, 86.5f, 29), 5f, 5f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setColor(Color.argb(128, 255, 255, 255));
+                paint.setStrokeWidth(1.2f);
+                c.drawRoundRect(new RectF(1.5f, 3, 86.5f, 29), 5f, 5f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.WHITE);
+                paint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC));
+                paint.setTextAlign(Paint.Align.CENTER);
+                paint.setTextSize(16f);
+                c.drawText("Hiper", 44, 22.5f, paint);
+            }
+        }
+    }
+
+    // =====================================================
     // PÁGINA 2: CARTÃO DE CRÉDITO
     // =====================================================
     private double cardInvoiceTotal(int cardId, String ym, List<JSONObject> outItems) {
@@ -4360,6 +5150,207 @@ public class Financas extends Activity {
             }
         }
         return sum;
+    }
+
+    private void showCardDetailModal(final JSONObject c) {
+        final LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+
+        final FrameLayout[] holder = new FrameLayout[1];
+        final Runnable[] paintDetail = new Runnable[1];
+        paintDetail[0] = new Runnable() {
+            @Override public void run() {
+                body.removeAllViews();
+                int cid = c.optInt("id");
+                String cm = c.optString("cycleMonth", currentYM());
+                JSONObject d = normalizeCardDesign(c.optString("name", "Cartão"), c.optString("color", ""), c.optJSONObject("design"));
+                List<JSONObject> invItems = new ArrayList<>();
+                double sum = cardInvoiceTotal(cid, cm, invItems);
+                double nextSum = cardInvoiceTotal(cid, addMonthsYM(cm, 1), null);
+
+                // Card preview on top
+                CreditCardView hero = new CreditCardView(Financas.this, c);
+                LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                hlp.bottomMargin = dp(14);
+                body.addView(hero, hlp);
+
+                // Summary row (amount + Venc. badge)
+                LinearLayout sumRow = new LinearLayout(Financas.this);
+                sumRow.setGravity(Gravity.TOP);
+                LinearLayout sumLeft = new LinearLayout(Financas.this);
+                sumLeft.setOrientation(LinearLayout.VERTICAL);
+                TextView amtTv = new TextView(Financas.this);
+                amtTv.setText(fmtMoney(sum));
+                amtTv.setTextColor(safeCardAmountColor(d.optString("bg", "#820AD1")));
+                amtTv.setTextSize(24);
+                amtTv.setTypeface(Typeface.DEFAULT_BOLD);
+                sumLeft.addView(amtTv);
+                sumLeft.addView(makeSub(invItems.size() + " item(ns) · Próx: " + fmtMoney(nextSum)));
+                sumRow.addView(sumLeft, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                sumRow.addView(makeBadge("Venc. " + c.optInt("dueDay", 10), pal.surfaceAlt, pal.textMuted));
+                LinearLayout.LayoutParams srlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                srlp.bottomMargin = dp(10);
+                body.addView(sumRow, srlp);
+
+                // Cycle selector bar
+                LinearLayout cyc = new LinearLayout(Financas.this);
+                cyc.setGravity(Gravity.CENTER_VERTICAL);
+                cyc.setPadding(dp(4), dp(4), dp(4), dp(4));
+                cyc.setBackground(roundRect(pal.fieldBg, dp(8), pal.border, dp(1)));
+                cyc.addView(makeIconBtn("chev_left", 32, 14, pal.text, pal.surfaceAlt, pal.borderStrong, new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        try { c.put("cycleMonth", addMonthsYM(c.optString("cycleMonth"), -1)); } catch (JSONException ignored) {}
+                        saveState(); renderCurrentPage(); paintDetail[0].run();
+                    }
+                }));
+                TextView mid = new TextView(Financas.this);
+                mid.setText(formatYM(cm));
+                mid.setTextColor(pal.text);
+                mid.setTypeface(Typeface.DEFAULT_BOLD);
+                mid.setGravity(Gravity.CENTER);
+                mid.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        showMonthPicker(c.optString("cycleMonth"), new StrCb() {
+                            @Override public void on(String ym) {
+                                try { c.put("cycleMonth", ym); } catch (JSONException ignored) {}
+                                saveState(); renderCurrentPage(); paintDetail[0].run();
+                            }
+                        });
+                    }
+                });
+                cyc.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                cyc.addView(makeIconBtn("chev_right", 32, 14, pal.text, pal.surfaceAlt, pal.borderStrong, new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        try { c.put("cycleMonth", addMonthsYM(c.optString("cycleMonth"), 1)); } catch (JSONException ignored) {}
+                        saveState(); renderCurrentPage(); paintDetail[0].run();
+                    }
+                }));
+                LinearLayout.LayoutParams cylp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                cylp.bottomMargin = dp(10);
+                body.addView(cyc, cylp);
+
+                // Actions row
+                LinearLayout btns = new LinearLayout(Financas.this);
+                TextView lBtn = makeButton("Lançar Fatura", true, new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        launchCardInvoice(c);
+                        paintDetail[0].run();
+                    }
+                });
+                LinearLayout.LayoutParams lb1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                lb1.rightMargin = dp(8);
+                btns.addView(lBtn, lb1);
+                btns.addView(makeButton("Editar", false, new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        closeModalView(holder[0]);
+                        showEditCardModal(c);
+                    }
+                }));
+                LinearLayout.LayoutParams btlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                btlp.bottomMargin = dp(12);
+                body.addView(btns, btlp);
+
+                // Divider + items header
+                View div = new View(Financas.this);
+                div.setBackgroundColor(pal.border);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
+                dlp.bottomMargin = dp(10);
+                body.addView(div, dlp);
+
+                LinearLayout head = new LinearLayout(Financas.this);
+                head.setGravity(Gravity.CENTER_VERTICAL);
+                TextView hTitle = new TextView(Financas.this);
+                hTitle.setText("ITENS DO CICLO");
+                hTitle.setTextColor(pal.textMuted);
+                hTitle.setTextSize(11.5f);
+                hTitle.setTypeface(Typeface.DEFAULT_BOLD);
+                head.addView(hTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                TextView hCount = new TextView(Financas.this);
+                hCount.setText(String.valueOf(invItems.size()));
+                hCount.setTextColor(pal.textMuted);
+                hCount.setTextSize(11.5f);
+                hCount.setTypeface(Typeface.DEFAULT_BOLD);
+                head.addView(hCount);
+                LinearLayout.LayoutParams hdlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                hdlp.bottomMargin = dp(8);
+                body.addView(head, hdlp);
+
+                // Active cycle purchases
+                JSONArray ps = arr("creditPurchases");
+                int shown = 0;
+                for (int i = 0; i < ps.length(); i++) {
+                    final JSONObject p = ps.optJSONObject(i);
+                    if (p == null || p.optInt("cardId") != cid || p.optBoolean("settled", false)) continue;
+                    int off = diffMonthsYM(p.optString("startMonth"), cm);
+                    int inst = Math.max(1, p.optInt("installments", 1));
+                    if (off < 0 || off >= inst) continue;
+                    shown++;
+                    double val = p.optDouble("totalAmount") / inst;
+                    String instLbl = inst > 1 ? (off + 1) + "/" + inst : "À vista";
+
+                    LinearLayout row = new LinearLayout(Financas.this);
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    row.setPadding(dp(11), dp(9), dp(11), dp(9));
+                    row.setBackground(roundRect(pal.surfaceAlt, dp(10), pal.border, dp(1)));
+                    row.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            closeModalView(holder[0]);
+                            showEditPurchaseModal(p);
+                        }
+                    });
+                    LinearLayout left = new LinearLayout(Financas.this);
+                    left.setOrientation(LinearLayout.VERTICAL);
+                    TextView pTitle = new TextView(Financas.this);
+                    pTitle.setText(p.optString("desc", "Compra"));
+                    pTitle.setTextColor(pal.text);
+                    pTitle.setTextSize(13.5f);
+                    pTitle.setTypeface(Typeface.DEFAULT_BOLD);
+                    pTitle.setSingleLine(true);
+                    pTitle.setEllipsize(TextUtils.TruncateAt.END);
+                    left.addView(pTitle);
+                    TextView pSub = new TextView(Financas.this);
+                    pSub.setText(p.optString("category", "Outros") + " · " + instLbl);
+                    pSub.setTextColor(pal.textMuted);
+                    pSub.setTextSize(11.5f);
+                    left.addView(pSub);
+                    row.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    TextView pVal = new TextView(Financas.this);
+                    pVal.setText(fmtMoney(val));
+                    pVal.setTextColor(pal.text);
+                    pVal.setTextSize(13.5f);
+                    pVal.setTypeface(Typeface.DEFAULT_BOLD);
+                    row.addView(pVal);
+                    LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    rlp.bottomMargin = dp(7);
+                    body.addView(row, rlp);
+                }
+                if (shown == 0) {
+                    TextView emp = makeSub("Nenhuma compra ativa neste ciclo.");
+                    emp.setGravity(Gravity.CENTER);
+                    emp.setPadding(dp(8), dp(14), dp(8), dp(14));
+                    body.addView(emp);
+                }
+            }
+        };
+        paintDetail[0].run();
+
+        LinearLayout footer = new LinearLayout(this);
+        footer.addView(makeButton("+ Compra", true, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                selectedCardId = c.optInt("id");
+                closeModalView(holder[0]);
+                showQuickAddModal("cc");
+            }
+        }));
+        footer.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        footer.addView(makeButton("Fechar", false, new View.OnClickListener() {
+            @Override public void onClick(View v) { closeModalView(holder[0]); }
+        }));
+
+        JSONObject dInit = normalizeCardDesign(c.optString("name", "Cartão"), c.optString("color", ""), c.optJSONObject("design"));
+        holder[0] = showModal(c.optString("name", "Cartão"),
+                "Ciclo " + formatYM(c.optString("cycleMonth", currentYM())) + " · " + cardPresetLabel(dInit.optString("preset", "custom")),
+                body, footer);
     }
 
     private void renderCreditPage() {
@@ -4424,89 +5415,26 @@ public class Financas extends Activity {
             final JSONObject c = cards.optJSONObject(i);
             final int cid = c.optInt("id");
             boolean sel = cid == selectedCardId;
-            int col = parseColorSafe(c.optString("color"), pal.purple);
-            List<JSONObject> invItems = new ArrayList<>();
-            final double sum = cardInvoiceTotal(cid, c.optString("cycleMonth"), invItems);
 
-            LinearLayout box = new LinearLayout(this);
-            box.setOrientation(LinearLayout.VERTICAL);
-            box.setPadding(dp(12), dp(12), dp(12), dp(12));
-            box.setBackground(roundRect(pal.surfaceAlt, dp(12), sel ? pal.primary : pal.border, sel ? dp(2) : dp(1)));
-            box.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) { selectedCardId = cid; renderCurrentPage(); }
-            });
-
-            LinearLayout top = new LinearLayout(this);
-            top.setGravity(Gravity.CENTER_VERTICAL);
-            View dot = new View(this);
-            dot.setBackground(roundRect(col, dp(99), Color.TRANSPARENT, 0));
-            LinearLayout.LayoutParams dotlp = new LinearLayout.LayoutParams(dp(11), dp(11));
-            dotlp.rightMargin = dp(7);
-            top.addView(dot, dotlp);
-            top.addView(makeTitle(c.optString("name"), 14), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            top.addView(makeBadge("Venc. " + c.optInt("dueDay", 10), pal.surface, pal.textMuted));
-            box.addView(top);
-
-            TextView amt = new TextView(this);
-            amt.setText(fmtMoney(sum));
-            amt.setTextColor(col);
-            amt.setTextSize(20);
-            amt.setTypeface(Typeface.DEFAULT_BOLD);
-            amt.setPadding(0, dp(4), 0, dp(2));
-            box.addView(amt);
-            box.addView(makeSub(invItems.size() + " item(ns) no ciclo atual"));
-
-            LinearLayout cyc = new LinearLayout(this);
-            cyc.setGravity(Gravity.CENTER_VERTICAL);
-            cyc.setPadding(dp(4), dp(4), dp(4), dp(4));
-            cyc.setBackground(roundRect(pal.fieldBg, dp(8), pal.border, dp(1)));
-            LinearLayout.LayoutParams cyclp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cyclp.topMargin = dp(8); cyclp.bottomMargin = dp(8);
-            cyc.addView(makeIconBtn("chev_left", 32, 14, pal.text, pal.surfaceAlt, pal.borderStrong, new View.OnClickListener() {
+            FrameLayout wrap = new FrameLayout(this);
+            wrap.setPadding(sel ? dp(3) : dp(1), sel ? dp(3) : dp(1), sel ? dp(3) : dp(1), sel ? dp(3) : dp(1));
+            wrap.setBackground(roundRect(Color.TRANSPARENT, dp(17), sel ? pal.primary : Color.TRANSPARENT, sel ? dp(2) : 0));
+            CreditCardView cv = new CreditCardView(this, c);
+            wrap.addView(cv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            wrap.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    try { c.put("cycleMonth", addMonthsYM(c.optString("cycleMonth"), -1)); } catch (JSONException ignored) {}
-                    saveState(); renderCurrentPage();
-                }
-            }));
-            TextView mid = new TextView(this);
-            mid.setText(formatYM(c.optString("cycleMonth")));
-            mid.setTextColor(pal.text);
-            mid.setTypeface(Typeface.DEFAULT_BOLD);
-            mid.setGravity(Gravity.CENTER);
-            mid.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    showMonthPicker(c.optString("cycleMonth"), new StrCb() {
-                        @Override public void on(String ym) {
-                            try { c.put("cycleMonth", ym); } catch (JSONException ignored) {}
-                            saveState(); renderCurrentPage();
-                        }
-                    });
+                    selectedCardId = cid;
+                    renderCurrentPage();
+                    showCardDetailModal(c);
                 }
             });
-            cyc.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            cyc.addView(makeIconBtn("chev_right", 32, 14, pal.text, pal.surfaceAlt, pal.borderStrong, new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    try { c.put("cycleMonth", addMonthsYM(c.optString("cycleMonth"), 1)); } catch (JSONException ignored) {}
-                    saveState(); renderCurrentPage();
-                }
-            }));
-            box.addView(cyc, cyclp);
-
-            LinearLayout btns = new LinearLayout(this);
-            TextView lBtn = makeButton("Lançar Fatura", true, new View.OnClickListener() {
-                @Override public void onClick(View v) { launchCardInvoice(c); }
-            });
-            LinearLayout.LayoutParams lb1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lb1.rightMargin = dp(6);
-            btns.addView(lBtn, lb1);
-            btns.addView(makeButton("Editar", false, new View.OnClickListener() {
-                @Override public void onClick(View v) { showEditCardModal(c); }
-            }));
-            box.addView(btns);
 
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            blp.bottomMargin = dp(9);
-            deckCard.addView(box, blp);
+            blp.bottomMargin = dp(12);
+            deckCard.addView(wrap, blp);
+        }
+        if (cards.length() == 0) {
+            deckCard.addView(makeSub("Nenhum cartão cadastrado. Toque em + Cartão."));
         }
         contentContainer.addView(deckCard);
 
@@ -4520,12 +5448,11 @@ public class Financas extends Activity {
             contentContainer.addView(projCard);
         }
 
-        // Purchases list
-        final JSONObject selCard = findById("creditCards", selectedCardId);
+        // Purchases list (all cards)
         LinearLayout pCard = makeCard();
         LinearLayout phdr = new LinearLayout(this);
         phdr.setGravity(Gravity.CENTER_VERTICAL);
-        phdr.addView(makeTitle(selCard != null ? "Compras — " + selCard.optString("name") : "Compras no Cartão", 14),
+        phdr.addView(makeTitle("Compras nos Cartões", 14),
             new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView clrBtn = makeButton("Limpar Quit.", false, new View.OnClickListener() {
             @Override public void onClick(View v) { clearFinishedPurchases(); }
@@ -4559,7 +5486,7 @@ public class Financas extends Activity {
         frlp.bottomMargin = dp(8);
         pCard.addView(fRow, frlp);
 
-        final EditText searchEt = makeInput("Buscar compra...", ccSearch, InputType.TYPE_CLASS_TEXT);
+        final EditText searchEt = makeInput("Buscar compra, categoria ou cartão...", ccSearch, InputType.TYPE_CLASS_TEXT);
         searchEt.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -4578,11 +5505,13 @@ public class Financas extends Activity {
 
         int shown = 0;
         String q = normText(ccSearch);
-        String refYm = selCard != null ? selCard.optString("cycleMonth") : currentYM();
         for (int i = 0; i < ps.length(); i++) {
             final JSONObject p = ps.optJSONObject(i);
             if (p == null) continue;
-            if (selCard != null && p.optInt("cardId") != selCard.optInt("id")) continue;
+            JSONObject pCardObj = findById("creditCards", p.optInt("cardId"));
+            String cardName = pCardObj != null ? pCardObj.optString("name", "Cartão") : "Cartão";
+            int cardCol = pCardObj != null ? parseColorSafe(pCardObj.optString("color"), pal.purple) : pal.purple;
+            String refYm = pCardObj != null ? pCardObj.optString("cycleMonth") : currentYM();
             int off = diffMonthsYM(p.optString("startMonth"), refYm);
             int inst = Math.max(1, p.optInt("installments", 1));
             boolean settled = p.optBoolean("settled", false);
@@ -4591,18 +5520,97 @@ public class Financas extends Activity {
             boolean fin = settled || off >= inst;
             if ("active".equals(ccFilter) && !active) continue;
             if ("future".equals(ccFilter) && !future) continue;
-            if (!q.isEmpty() && !normText(p.optString("desc")).contains(q) && !normText(p.optString("category")).contains(q)) continue;
+            if (!q.isEmpty() && !normText(p.optString("desc")).contains(q) && !normText(p.optString("category")).contains(q) && !normText(cardName).contains(q)) continue;
             shown++;
             String status = active ? (inst > 1 ? (off + 1) + "/" + inst : "À vista") : (future ? "Futura (" + inst + "x)" : "Quitada");
-            pCard.addView(makeListItem(
-                p.optString("desc"),
-                p.optString("category") + " · " + status + " · " + formatYM(p.optString("startMonth")),
-                fmtMoney(p.optDouble("totalAmount") / inst),
-                fin ? pal.textMuted : pal.expense,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { showEditPurchaseModal(p); }
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(12), dp(10), dp(12), dp(10));
+            row.setBackground(roundRect(pal.surfaceAlt, dp(10), pal.border, dp(1)));
+            if (fin) row.setAlpha(0.65f);
+
+            LinearLayout left = new LinearLayout(this);
+            left.setOrientation(LinearLayout.VERTICAL);
+
+            LinearLayout titleRow = new LinearLayout(this) {
+                @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                    int maxW = MeasureSpec.getSize(widthMeasureSpec);
+                    if (maxW > 0 && getChildCount() == 2) {
+                        View c1 = getChildAt(0);
+                        View c2 = getChildAt(1);
+                        c2.measure(MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), heightMeasureSpec);
+                        int c2w = c2.getMeasuredWidth();
+                        LinearLayout.LayoutParams lp1 = (LinearLayout.LayoutParams) c1.getLayoutParams();
+                        int avail = Math.max(dp(40), maxW - c2w - lp1.rightMargin - getPaddingLeft() - getPaddingRight());
+                        if (c1 instanceof TextView) ((TextView) c1).setMaxWidth(avail);
+                    }
+                    super.onMeasure(widthMeasureSpec, heightMeasureSpec);
                 }
-            ));
+            };
+            titleRow.setOrientation(LinearLayout.HORIZONTAL);
+            titleRow.setGravity(Gravity.CENTER_VERTICAL);
+
+            TextView t = new TextView(this);
+            t.setText(p.optString("desc"));
+            t.setTextColor(pal.text);
+            t.setTextSize(13.5f);
+            t.setTypeface(Typeface.DEFAULT_BOLD);
+            t.setSingleLine(true);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.rightMargin = dp(7);
+            titleRow.addView(t, tlp);
+
+            LinearLayout cardTag = new LinearLayout(this);
+            cardTag.setOrientation(LinearLayout.HORIZONTAL);
+            cardTag.setGravity(Gravity.CENTER_VERTICAL);
+            cardTag.setPadding(dp(6), dp(2), dp(6), dp(2));
+            cardTag.setBackground(roundRect(pal.surface, dp(6), pal.border, dp(1)));
+            View dot = new View(this);
+            dot.setBackground(roundRect(cardCol, dp(99), Color.TRANSPARENT, 0));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(7), dp(7));
+            dlp.rightMargin = dp(4);
+            cardTag.addView(dot, dlp);
+            TextView cLbl = new TextView(this);
+            cLbl.setText(cardName);
+            cLbl.setTextColor(pal.textMuted);
+            cLbl.setTextSize(10.5f);
+            cLbl.setTypeface(Typeface.DEFAULT_BOLD);
+            cLbl.setSingleLine(true);
+            cLbl.setEllipsize(TextUtils.TruncateAt.END);
+            cLbl.setMaxWidth(dp(110));
+            cardTag.addView(cLbl);
+            titleRow.addView(cardTag);
+            left.addView(titleRow);
+
+            TextView m = new TextView(this);
+            m.setText(p.optString("category") + " · " + status + " · " + formatYM(p.optString("startMonth")));
+            m.setTextColor(pal.textMuted);
+            m.setTextSize(11);
+            m.setSingleLine(true);
+            m.setEllipsize(TextUtils.TruncateAt.END);
+            left.addView(m);
+
+            row.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView rv = new TextView(this);
+            rv.setText(fmtMoney(p.optDouble("totalAmount") / inst));
+            rv.setTextColor(fin ? pal.textMuted : pal.expense);
+            rv.setTextSize(13);
+            rv.setTypeface(Typeface.DEFAULT_BOLD);
+            LinearLayout.LayoutParams rvlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rvlp.leftMargin = dp(8);
+            row.addView(rv, rvlp);
+
+            attachPressAnim(row);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { showEditPurchaseModal(p); }
+            });
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = dp(7);
+            row.setLayoutParams(rlp);
+            pCard.addView(row);
         }
         if (shown == 0) pCard.addView(makeSub("Nenhuma compra neste filtro."));
         contentContainer.addView(pCard);
@@ -4709,27 +5717,182 @@ public class Financas extends Activity {
         }
     }
 
+    private void buildCardDesignEditor(LinearLayout target, final JSONObject design, final EditText nameEt, final EditText aliasEt, final TextView dueBtn, final int[] dDue, final String fallbackName, final boolean autoFillName) {
+        final CreditCardView preview = new CreditCardView(this, null);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        plp.bottomMargin = dp(10);
+        target.addView(preview, plp);
+
+        final TextView presetBtn = makeSelectBtn(cardPresetLabel(design.optString("preset", "custom")), null);
+        final TextView col1Btn = makeSelectBtn(design.optString("bg", "#820AD1").toUpperCase(Locale.US), null);
+        final TextView col2Btn = makeSelectBtn(design.optString("bg2", "#4E078A").toUpperCase(Locale.US), null);
+        final TextView logoBtn = makeSelectBtn(cardSvgLabel(design.optString("logo", "none")), null);
+        final TextView logoPosBtn = makeSelectBtn(cardCornerLabel(design.optString("logoPos", "none")), null);
+        final TextView brandBtn = makeSelectBtn(cardSvgLabel(design.optString("brand", "none")), null);
+        final TextView brandPosBtn = makeSelectBtn(cardCornerLabel(design.optString("brandPos", "none")), null);
+        final TextView aliasPosBtn = makeSelectBtn(cardCornerLabel(design.optString("aliasPos", "none")), null);
+
+        final Runnable sync = new Runnable() {
+            @Override public void run() {
+                String nm = nameEt.getText().toString().trim();
+                if (nm.isEmpty()) nm = fallbackName;
+                String al = aliasEt.getText().toString().trim();
+                if (al.length() > 24) al = al.substring(0, 24);
+                try { design.put("alias", al); } catch (JSONException ignored) {}
+                preview.update(design, nm);
+                presetBtn.setText(cardPresetLabel(design.optString("preset", "custom")));
+                dueBtn.setText("Dia " + dDue[0]);
+                col1Btn.setText(design.optString("bg", "#820AD1").toUpperCase(Locale.US));
+                col2Btn.setText(design.optString("bg2", "#4E078A").toUpperCase(Locale.US));
+                logoBtn.setText(cardSvgLabel(design.optString("logo", "none")));
+                logoPosBtn.setText(cardCornerLabel(design.optString("logoPos", "none")));
+                brandBtn.setText(cardSvgLabel(design.optString("brand", "none")));
+                brandPosBtn.setText(cardCornerLabel(design.optString("brandPos", "none")));
+                aliasPosBtn.setText(cardCornerLabel(design.optString("aliasPos", "none")));
+            }
+        };
+
+        if (nameEt.getTag() instanceof TextWatcher) nameEt.removeTextChangedListener((TextWatcher) nameEt.getTag());
+        if (aliasEt.getTag() instanceof TextWatcher) aliasEt.removeTextChangedListener((TextWatcher) aliasEt.getTag());
+        TextWatcher watcher = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) { sync.run(); }
+        };
+        nameEt.setTag(watcher);
+        aliasEt.setTag(watcher);
+        nameEt.addTextChangedListener(watcher);
+        aliasEt.addTextChangedListener(watcher);
+
+        presetBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showPicker("Preset de Design", CARD_PRESET_KEYS, CARD_PRESET_LABELS, design.optString("preset", "custom"), new StrCb() {
+                    @Override public void on(String val) {
+                        applyCardPreset(design, val);
+                        if (autoFillName && nameEt.getText().toString().trim().isEmpty() && !"custom".equals(val)) {
+                            nameEt.setText(cardPresetLabel(val));
+                        }
+                        sync.run();
+                    }
+                }, v);
+            }
+        });
+        dueBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showDayPicker(dDue[0], new IntCb() {
+                    @Override public void on(int d) { dDue[0] = d; sync.run(); }
+                });
+            }
+        });
+        col1Btn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showColorPicker(design.optString("bg", "#820AD1"), new StrCb() {
+                    @Override public void on(String hex) {
+                        try {
+                            design.put("preset", "custom");
+                            design.put("bg", hex);
+                            design.put("bg2", darkenHexColor(hex, 0.36));
+                            design.put("textColor", contrastInkHex(hex));
+                        } catch (JSONException ignored) {}
+                        sync.run();
+                    }
+                });
+            }
+        });
+        col2Btn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showColorPicker(design.optString("bg2", "#4E078A"), new StrCb() {
+                    @Override public void on(String hex) {
+                        try { design.put("preset", "custom"); design.put("bg2", hex); } catch (JSONException ignored) {}
+                        sync.run();
+                    }
+                });
+            }
+        });
+        logoBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showPicker("Logo", CARD_SVG_KEYS, CARD_SVG_LABELS, design.optString("logo", "none"), new StrCb() {
+                    @Override public void on(String val) {
+                        try {
+                            design.put("logo", val);
+                            if (!"none".equals(val) && "none".equals(design.optString("logoPos", "none"))) {
+                                design.put("logoPos", findFreeCardCorner(design, new String[]{"tl", "tr", "bl", "br"}, "brandPos", "aliasPos"));
+                            }
+                        } catch (JSONException ignored) {}
+                        sync.run();
+                    }
+                }, v);
+            }
+        });
+        logoPosBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showPicker("Posição da Logo", CARD_CORNER_KEYS, CARD_CORNER_LABELS, design.optString("logoPos", "none"), new StrCb() {
+                    @Override public void on(String val) { setCardSlotPos(design, "logoPos", val); sync.run(); }
+                }, v);
+            }
+        });
+        brandBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showPicker("Bandeira", CARD_SVG_KEYS, CARD_SVG_LABELS, design.optString("brand", "none"), new StrCb() {
+                    @Override public void on(String val) {
+                        try {
+                            design.put("brand", val);
+                            if (!"none".equals(val) && "none".equals(design.optString("brandPos", "none"))) {
+                                design.put("brandPos", findFreeCardCorner(design, new String[]{"br", "tr", "bl", "tl"}, "logoPos", "aliasPos"));
+                            }
+                        } catch (JSONException ignored) {}
+                        sync.run();
+                    }
+                }, v);
+            }
+        });
+        brandPosBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showPicker("Posição da Bandeira", CARD_CORNER_KEYS, CARD_CORNER_LABELS, design.optString("brandPos", "none"), new StrCb() {
+                    @Override public void on(String val) { setCardSlotPos(design, "brandPos", val); sync.run(); }
+                }, v);
+            }
+        });
+        aliasPosBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showPicker("Posição do Apelido", CARD_CORNER_KEYS, CARD_CORNER_LABELS, design.optString("aliasPos", "none"), new StrCb() {
+                    @Override public void on(String val) { setCardSlotPos(design, "aliasPos", val); sync.run(); }
+                }, v);
+            }
+        });
+
+        if (nameEt.getParent() instanceof ViewGroup) ((ViewGroup) nameEt.getParent()).removeView(nameEt);
+        if (aliasEt.getParent() instanceof ViewGroup) ((ViewGroup) aliasEt.getParent()).removeView(aliasEt);
+        if (dueBtn.getParent() instanceof ViewGroup) ((ViewGroup) dueBtn.getParent()).removeView(dueBtn);
+        target.addView(makeFieldGroup("Preset de Design", presetBtn));
+        target.addView(makeFieldGroup("Nome do Cartão", nameEt));
+        target.addView(makeFieldGroup("Dia do Vencimento", dueBtn));
+        target.addView(makeFieldGroup("Cor Principal", col1Btn));
+        target.addView(makeFieldGroup("Cor Secundária", col2Btn));
+        target.addView(makeFieldGroup("Logo", logoBtn));
+        target.addView(makeFieldGroup("Posição da Logo", logoPosBtn));
+        target.addView(makeFieldGroup("Bandeira", brandBtn));
+        target.addView(makeFieldGroup("Posição da Bandeira", brandPosBtn));
+        target.addView(makeFieldGroup("Apelido no Cartão", aliasEt));
+        target.addView(makeFieldGroup("Posição do Apelido", aliasPosBtn));
+        target.addView(makeToggleRow("Chip metálico", "Mostrar chip e símbolo de aproximação", design.optBoolean("showChip", true), new BoolCb() {
+            @Override public void on(boolean val) {
+                try { design.put("showChip", val); } catch (JSONException ignored) {}
+                sync.run();
+            }
+        }));
+        sync.run();
+    }
+
     private void showEditCardModal(final JSONObject c) {
-        final String[] dColor = {c.optString("color", "#ab9df2")};
+        final JSONObject dDesign = copyCardDesign(normalizeCardDesign(c.optString("name", "Cartão"), c.optString("color", ""), c.optJSONObject("design")));
         final int[] dDue = {c.optInt("dueDay", 10)};
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         final EditText nameEt = makeInput("Nome", c.optString("name"), InputType.TYPE_CLASS_TEXT);
+        final EditText aliasEt = makeInput("Opcional", dDesign.optString("alias", ""), InputType.TYPE_CLASS_TEXT);
         final TextView dueBtn = makeSelectBtn("Dia " + dDue[0], null);
-        dueBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                showDayPicker(dDue[0], new IntCb() { @Override public void on(int d) { dDue[0] = d; dueBtn.setText("Dia " + d); } });
-            }
-        });
-        final TextView colBtn = makeSelectBtn(dColor[0], null);
-        colBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                showColorPicker(dColor[0], new StrCb() { @Override public void on(String hex) { dColor[0] = hex; colBtn.setText(hex); } });
-            }
-        });
-        body.addView(makeFieldGroup("Nome do Cartão", nameEt));
-        body.addView(makeFieldGroup("Dia do Vencimento", dueBtn));
-        body.addView(makeFieldGroup("Cor", colBtn));
+        buildCardDesignEditor(body, dDesign, nameEt, aliasEt, dueBtn, dDue, c.optString("name", "Cartão"), false);
 
         final FrameLayout[] holder = new FrameLayout[1];
         LinearLayout footer = new LinearLayout(this);
@@ -4774,7 +5937,15 @@ public class Financas extends Activity {
             @Override public void onClick(View v) {
                 String n = nameEt.getText().toString().trim();
                 if (n.isEmpty()) { showToast("Informe o nome", "cancel"); return; }
-                try { c.put("name", n); c.put("dueDay", dDue[0]); c.put("color", dColor[0]); } catch (JSONException ignored) {}
+                String al = aliasEt.getText().toString().trim();
+                if (al.length() > 24) al = al.substring(0, 24);
+                try {
+                    dDesign.put("alias", al);
+                    c.put("name", n);
+                    c.put("dueDay", dDue[0]);
+                    c.put("color", dDesign.optString("bg", "#820AD1"));
+                    c.put("design", copyCardDesign(dDesign));
+                } catch (JSONException ignored) {}
                 saveState(); closeModalView(holder[0]); renderCurrentPage(); showToast("Cartão atualizado");
             }
         }));
@@ -4807,7 +5978,7 @@ public class Financas extends Activity {
                         JSONObject nc = findById("creditCards", dCard[0]);
                         cBtn.setText((nc != null ? nc.optString("name") : "Cartão"));
                     }
-                });
+                }, v);
             }
         });
         final TextView mBtn = makeSelectBtn(formatYM(dMonth[0]), null);
@@ -5061,7 +6232,7 @@ public class Financas extends Activity {
                 String[][] opts = buildPayOptions();
                 showPicker("Pagamento", opts[0], opts[1], dPay[0], new StrCb() {
                     @Override public void on(String val) { dPay[0] = val; payBtn.setText(payMethodLabel(val)); }
-                });
+                }, v);
             }
         });
         body.addView(makeFieldGroup("Nome", descEt));
@@ -5125,7 +6296,8 @@ public class Financas extends Activity {
     // =====================================================
     private void showQuickAddModal(String initialTab) {
         final String[] tab = {initialTab != null ? initialTab : ("credit".equals(currentPage) ? "cc" : ("subscriptions".equals(currentPage) ? "sub" : "tx"))};
-        final String[] txType = {"expense"}, txDate = {todayISO()}, ccMonth = {currentYM()}, subPay = {"PIX / Conta"}, cardColor = {"#ab9df2"};
+        final String[] txType = {"expense"}, txDate = {todayISO()}, ccMonth = {currentYM()}, subPay = {"PIX / Conta"};
+        final JSONObject cardDesign = defaultCardDesign("Nubank", "#820AD1");
         final int[] ccCard = {selectedCardId}, subDay = {10}, cardDue = {10};
 
         JSONObject selC = findById("creditCards", ccCard[0]);
@@ -5151,7 +6323,8 @@ public class Financas extends Activity {
         final EditText subCat = makeInput("Ex: Assinaturas", "", InputType.TYPE_CLASS_TEXT);
         final EditText subAmt = makeInput("0,00", "", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
 
-        final EditText cardName = makeInput("Ex: Inter, Itaú...", "", InputType.TYPE_CLASS_TEXT);
+        final EditText cardName = makeInput("Ex: Nubank, Itaú...", "", InputType.TYPE_CLASS_TEXT);
+        final EditText cardAlias = makeInput("Opcional", "", InputType.TYPE_CLASS_TEXT);
 
         final Runnable paintTab = new Runnable() {
             @Override public void run() {
@@ -5179,7 +6352,7 @@ public class Financas extends Activity {
                         @Override public void onClick(View v) {
                             showPicker("Tipo", new String[]{"expense", "income"}, new String[]{"Despesa", "Receita"}, txType[0], new StrCb() {
                                 @Override public void on(String val) { txType[0] = val; typeBtn.setText(("income".equals(val) ? "Receita" : "Despesa")); }
-                            });
+                            }, v);
                         }
                     });
                     final TextView dateBtn = makeSelectBtn(formatDateBR(txDate[0]), null);
@@ -5213,7 +6386,7 @@ public class Financas extends Activity {
                                     JSONObject nc = findById("creditCards", ccCard[0]);
                                     cBtn.setText((nc != null ? nc.optString("name") : "Cartão"));
                                 }
-                            });
+                            }, v);
                         }
                     });
                     final TextView mBtn = makeSelectBtn(formatYM(ccMonth[0]), null);
@@ -5243,7 +6416,7 @@ public class Financas extends Activity {
                             String[][] opts = buildPayOptions();
                             showPicker("Pagamento", opts[0], opts[1], subPay[0], new StrCb() {
                                 @Override public void on(String val) { subPay[0] = val; pBtn.setText(payMethodLabel(val)); }
-                            });
+                            }, v);
                         }
                     });
                     formBox.addView(makeFieldGroup("Serviço / Nome", subDesc));
@@ -5253,20 +6426,7 @@ public class Financas extends Activity {
                     formBox.addView(makeFieldGroup("Forma de Pagamento", pBtn));
                 } else {
                     final TextView dBtn = makeSelectBtn("Dia " + cardDue[0], null);
-                    dBtn.setOnClickListener(new View.OnClickListener() {
-                        @Override public void onClick(View v) {
-                            showDayPicker(cardDue[0], new IntCb() { @Override public void on(int d) { cardDue[0] = d; dBtn.setText("Dia " + d); } });
-                        }
-                    });
-                    final TextView colBtn = makeSelectBtn(cardColor[0], null);
-                    colBtn.setOnClickListener(new View.OnClickListener() {
-                        @Override public void onClick(View v) {
-                            showColorPicker(cardColor[0], new StrCb() { @Override public void on(String hex) { cardColor[0] = hex; colBtn.setText(hex); } });
-                        }
-                    });
-                    formBox.addView(makeFieldGroup("Nome do Cartão", cardName));
-                    formBox.addView(makeFieldGroup("Dia do Vencimento", dBtn));
-                    formBox.addView(makeFieldGroup("Cor", colBtn));
+                    buildCardDesignEditor(formBox, cardDesign, cardName, cardAlias, dBtn, cardDue, "Nubank", true);
                 }
             }
         };
@@ -5323,9 +6483,17 @@ public class Financas extends Activity {
                     } else {
                         String n = cardName.getText().toString().trim();
                         if (n.isEmpty()) { showToast("Informe o nome do cartão", "cancel"); return; }
+                        String al = cardAlias.getText().toString().trim();
+                        if (al.length() > 24) al = al.substring(0, 24);
+                        cardDesign.put("alias", al);
                         JSONObject c = new JSONObject();
                         int nid = nextId();
-                        c.put("id", nid); c.put("name", n); c.put("color", cardColor[0]); c.put("dueDay", cardDue[0]); c.put("cycleMonth", currentYM());
+                        c.put("id", nid);
+                        c.put("name", n);
+                        c.put("color", cardDesign.optString("bg", "#820AD1"));
+                        c.put("dueDay", cardDue[0]);
+                        c.put("cycleMonth", currentYM());
+                        c.put("design", copyCardDesign(cardDesign));
                         arr("creditCards").put(c); selectedCardId = nid;
                         saveState(); closeModalView(holder[0]); rebuildSidebarContent(); renderCurrentPage(); showToast("Cartão criado");
                     }
@@ -5618,19 +6786,19 @@ public class Financas extends Activity {
                         saveState(); applyPalette(); updateSystemBarAppearance(); refreshShellColors(); renderCurrentPage();
                         showToast("Tema atualizado");
                     }
-                });
+                }, v);
             }
         })));
         final String curView = viewMode();
-        String viewLbl = "minima".equals(curView) ? "Mínima" : ("detalhada".equals(curView) ? "Detalhada" : "Simples");
-        appCard.addView(makeSettingRow("Visualização", "Mínima, Simples ou Detalhada", makeSelectBtn(viewLbl, new View.OnClickListener() {
+        String viewLbl = "minima".equals(curView) ? "Mínima" : "Padrão";
+        appCard.addView(makeSettingRow("Visualização", "Mínima ou Padrão", makeSelectBtn(viewLbl, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                showPicker("Visualização", new String[]{"minima", "simples", "detalhada"}, new String[]{"Mínima", "Simples", "Detalhada"}, curView, new StrCb() {
+                showPicker("Visualização", new String[]{"minima", "simples"}, new String[]{"Mínima", "Padrão"}, curView, new StrCb() {
                     @Override public void on(String val) {
                         try { getPrefsObj().put("viewMode", val); } catch (JSONException ignored) {}
                         saveState(); renderCurrentPage(); showToast("Visualização alterada");
                     }
-                });
+                }, v);
             }
         })));
         appCard.addView(makeSettingRow("Moeda", "Símbolo monetário", makeSelectBtn(currency(), new View.OnClickListener() {
@@ -5640,7 +6808,7 @@ public class Financas extends Activity {
                         try { getPrefsObj().put("currency", val); } catch (JSONException ignored) {}
                         saveState(); renderCurrentPage(); showToast("Moeda: " + val);
                     }
-                });
+                }, v);
             }
         })));
         contentContainer.addView(appCard);
@@ -5825,7 +6993,7 @@ public class Financas extends Activity {
                 showPicker("Escopo do CSV", new String[]{"all", "filtered", "credit", "subscriptions"},
                     new String[]{"Todos os Lançamentos", "Lançamentos Filtrados", "Compras no Cartão", "Mensalidades"}, csvScope, new StrCb() {
                         @Override public void on(String val) { csvScope = val; csvBtn.setText(csvScopeLabel(val)); }
-                    });
+                    }, v);
             }
         });
         LinearLayout.LayoutParams csvlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -7559,7 +8727,7 @@ public class Financas extends Activity {
                             scopeBtn.setText(pdfScopeLabel(val));
                             syncGroupVis.run();
                         }
-                    });
+                    }, v);
             }
         });
         final EditText titleEt = makeInput("Título", pdfTitle, InputType.TYPE_CLASS_TEXT);

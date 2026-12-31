@@ -1,6 +1,6 @@
 # Finanças — Wiki
 
-Bem-vindo à documentação completa do **Finanças** (v3.1.3), um aplicativo de controle financeiro pessoal **100% offline** com paridade entre **Web** (`index.html`) e **Android nativo em Java puro** (`Financas.java`).
+Bem-vindo à documentação completa do **Finanças** (v3.3.0), um aplicativo de controle financeiro pessoal **100% offline** com paridade entre **Web** (`index.html`) e **Android nativo em Java puro** (`Financas.java`).
 
 ## Navegação rápida
 
@@ -15,7 +15,7 @@ Bem-vindo à documentação completa do **Finanças** (v3.1.3), um aplicativo de
 
 | Item | Valor |
 | --- | --- |
-| Versão | `3.1.3` (`versionCode` `30103`) |
+| Versão | `3.3.0` (`versionCode` `30300`) |
 | Licença | Domínio público ([The Unlicense](../LICENSE)) |
 | Web | Arquivo único `index.html` (HTML/CSS/JS puros, `localStorage`) |
 | Android | Arquivo único `Financas.java` (Java puro, API 26+ / Android 8.0+) |

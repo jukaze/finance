@@ -15,7 +15,7 @@ Todas as funcionalidades abaixo estão disponíveis de forma equivalente nas ver
 - Gráficos interativos **Por Categoria** (rosca) e **Fluxo Mensal** (barras), clicáveis para filtrar os registros.
 - Busca textual, filtros por tipo, categoria e período, ordenação e paginação (`15` itens por página).
 - **Agrupamento de lançamentos (BETA)**: reúne lançamentos com mesma descrição/categoria em um único bloco expansível e permite **adicionar um novo lançamento direto para o grupo**, herdando descrição, categoria e tipo (o usuário informa apenas data — padrão atual — e valor).
-- Modos de visualização configuráveis: **Mínima**, **Simples** e **Detalhada**.
+- Modos de visualização configuráveis: **Mínima** e **Padrão**.
 
 ## Cartão de Crédito
 
