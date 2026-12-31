@@ -23,8 +23,8 @@ ADB               := $(ANDROID_HOME)/platform-tools/adb
 COMPILE_SDK       := 35
 MIN_SDK           := 26
 TARGET_SDK        := 35
-VERSION_CODE      := 30300
-VERSION_NAME      := 3.3.0
+VERSION_CODE      := 30302
+VERSION_NAME      := 3.3.2
 BUILD_TOOLS       := 35.0.0
 
 BUILD_TOOLS_DIR   := $(ANDROID_HOME)/build-tools/$(BUILD_TOOLS)
@@ -124,7 +124,7 @@ keystore: init-dirs install-jdk ## Gera .build/debug.keystore localmente
 build: debug ## Alias para 'make debug'
 
 define write_res
-	@mkdir -p "$(1)/values" "$(1)/drawable" "$(1)/xml"
+	@mkdir -p "$(1)/values" "$(1)/drawable" "$(1)/drawable-nodpi" "$(1)/xml"
 	@printf '%s\n' \
 		'<?xml version="1.0" encoding="utf-8"?>' \
 		'<resources>' \

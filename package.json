@@ -1,11 +1,11 @@
 {
   "name": "financas",
   "private": true,
-  "version": "3.3.0",
+  "version": "3.3.2",
   "type": "module",
   "scripts": {
     "dev": "python3 -u -m http.server 3000 --bind 0.0.0.0",
-    "build": "rm -rf dist && mkdir -p dist && cp index.html CHANGELOG.md AndroidManifest.xml Financas.java Makefile LICENSE README.md dist/",
+    "build": "rm -rf dist && mkdir -p dist && cp index.html CHANGELOG.md AndroidManifest.xml Financas.java Makefile LICENSE README.md dist/ && cp -r public dist/public && cp -r public/assets dist/assets",
     "clean": "rm -rf dist",
     "lint": "python3 -c 'import re, subprocess, tempfile, os; s=re.findall(r\"<script[^>]*>(.*?)</script>\", open(\"index.html\", encoding=\"utf-8\").read(), re.S); f=tempfile.NamedTemporaryFile(\"w\", suffix=\".js\", delete=False, encoding=\"utf-8\"); f.write(\"\\n;\\n\".join(s)); f.close(); r=subprocess.run([\"node\", \"--check\", f.name]); os.unlink(f.name); exit(r.returncode)'"
   }

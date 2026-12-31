@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.3.2 - 2026-12-31 - 06:11: 3 mudanças
+
+- Vetorização completa das 9 logos e bandeiras dos cartões (Web e Android)
+  - Todas as logos e bandeiras enviadas (Nubank, Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay, Visa e Amex) convertidas em vetores puros (`SVG` inline na Web e `Canvas`/`Path` nativos no Android com preenchimento `EVEN_ODD` e cache em memória)
+  - Removidas as imagens rasterizadas dos cartões e da etapa `drawable-nodpi/` do APK, garantindo nitidez em qualquer escala e adaptação automática ao contraste do cartão
+- Erros/bugs corrigidos nesta versão: 0
+  - Melhoria visual e estrutural sincronizada entre Web e Android
+
+## 3.3.1 - 2026-12-31 - 05:59: 3 mudanças
+
+- Substituição de logos e bandeiras de cartões
+  - Identidades visuais de Nubank, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay, Visa e Amex atualizadas conforme os modelos oficiais enviados
+- Reordenamento e filtro por ciclo atual em Compras nos Cartões
+  - Seção **Compras nos Cartões** movida para cima da seção de Projeção / Categorias da Fatura na aba Cartão de Crédito
+  - Aba **Ativas** passa a exibir apenas compras com parcela ativa no ciclo do mês atual; demais compras não quitadas de ciclos futuros/outros meses passam a ser listadas na aba **Futuras**
+- Erros/bugs corrigidos nesta versão: 0
+  - Refinamentos visuais e de navegação de ciclo sincronizados entre Web e Android
+
 ## 3.3.0 - 2026-12-31 - 05:29: 7 mudanças
 
 - Novo design realista dos cartões de crédito (Web e Android)
