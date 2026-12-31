@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.3 - 2026-12-31 - 06:19: 4 mudanças
+
+- Grupos de lançamentos agora unificam despesas e receitas (Web e Android)
+  - Agrupamento de Lançamentos (BETA) passa a agrupar registros pela descrição independente do tipo, reunindo receitas e despesas no mesmo grupo com contagem separada e saldo líquido calculado automaticamente
+  - Janela do grupo passa a listar todas as receitas e despesas daquela descrição com totais separados de entradas, saídas e saldo do grupo
+  - Formulário rápido "Adicionar neste grupo" ganha seletor de Tipo (`Despesa` ou `Receita`) com categoria e badge atualizados conforme o tipo escolhido
+- Erros/bugs corrigidos nesta versão: 0
+  - Melhoria funcional sincronizada entre Web, Android e documentação
+
 ## 3.3.2 - 2026-12-31 - 06:11: 3 mudanças
 
 - Vetorização completa das 9 logos e bandeiras dos cartões (Web e Android)

@@ -106,7 +106,7 @@ import java.util.Set;
 
 public class Financas extends Activity {
 
-    public static final String APP_VERSION = "3.3.2";
+    public static final String APP_VERSION = "3.3.3";
     public static final String PREFS_NAME = "financas_prefs";
     public static final String DATA_FILE = "financas_data.json";
     public static final String NOTIF_CHANNEL_ID = "financas_reminders";
@@ -138,6 +138,13 @@ public class Financas extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 3.3.3 - 2026-12-31 - 06:19: 4 mudanças\n\n" +
+        "- Grupos de lançamentos agora unificam despesas e receitas (Web e Android)\n" +
+        "  - Agrupamento de Lançamentos (BETA) passa a agrupar registros pela descrição independente do tipo, reunindo receitas e despesas no mesmo grupo com contagem separada e saldo líquido calculado automaticamente\n" +
+        "  - Janela do grupo passa a listar todas as receitas e despesas daquela descrição com totais separados de entradas, saídas e saldo do grupo\n" +
+        "  - Formulário rápido \"Adicionar neste grupo\" ganha seletor de Tipo (`Despesa` ou `Receita`) com categoria e badge atualizados conforme o tipo escolhido\n" +
+        "- Erros/bugs corrigidos nesta versão: 0\n" +
+        "  - Melhoria funcional sincronizada entre Web, Android e documentação\n\n" +
         "## 3.3.2 - 2026-12-31 - 06:11: 3 mudanças\n\n" +
         "- Vetorização completa das 9 logos e bandeiras dos cartões (Web e Android)\n" +
         "  - Todas as logos e bandeiras enviadas (Nubank, Mercado Pago, Santander, Banco do Brasil, Caixa Econômica Federal, Bradesco, PicPay, Visa e Amex) convertidas em vetores puros (`SVG` inline na Web e `Canvas`/`Path` nativos no Android com preenchimento `EVEN_ODD` e cache em memória)\n" +
@@ -3903,12 +3910,18 @@ public class Financas extends Activity {
             int to = Math.min(groups.size(), from + PAGE_SIZE);
             for (int i = from; i < to; i++) {
                 final TxGroup g = groups.get(i);
-                boolean isInc = "income".equals(g.type);
+                boolean isMixed = g.incomeCount > 0 && g.expenseCount > 0;
+                double net = g.total;
+                int valCol = net > 0.004 ? pal.income : (net < -0.004 ? pal.expense : pal.textMuted);
+                String valPrefix = net > 0.004 ? "+ " : (net < -0.004 ? "- " : "");
+                String meta = isMixed
+                    ? g.count + "x (" + g.incomeCount + " rec · " + g.expenseCount + " desp) · " + formatDateBR(g.latestDate) + " · " + g.category
+                    : g.count + "x · " + formatDateBR(g.latestDate) + " · " + g.category;
                 target.addView(makeListItem(
                     g.desc,
-                    g.count + "x · " + formatDateBR(g.latestDate) + " · " + g.category,
-                    (isInc ? "+ " : "- ") + fmtMoney(g.total),
-                    isInc ? pal.income : pal.expense,
+                    meta,
+                    valPrefix + fmtMoney(Math.abs(net)),
+                    valCol,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) {
                             if (g.items.size() == 1) onTxClick(g.items.get(0));
@@ -4017,30 +4030,51 @@ public class Financas extends Activity {
     }
 
     static class TxGroup {
-        String key, desc, category, type, latestDate;
-        double total;
-        int count;
+        String key, desc, category, defaultType, incomeCat, expenseCat, latestDate;
+        double total, incomeTotal, expenseTotal;
+        int count, incomeCount, expenseCount;
         List<JSONObject> items = new ArrayList<>();
     }
 
     private List<TxGroup> groupTransactions(List<JSONObject> list) {
         Map<String, TxGroup> map = new LinkedHashMap<>();
         for (JSONObject t : list) {
-            String key = t.optString("type") + "|" + normText(t.optString("desc"));
+            String key = normText(t.optString("desc"));
             TxGroup g = map.get(key);
             if (g == null) {
                 g = new TxGroup();
                 g.key = key;
                 g.desc = t.optString("desc");
-                g.category = t.optString("category", "Outros");
-                g.type = t.optString("type");
+                String c = t.optString("category", "Outros");
+                g.category = c.isEmpty() ? "Outros" : c;
+                g.defaultType = "income".equals(t.optString("type")) ? "income" : "expense";
+                g.incomeCat = "";
+                g.expenseCat = "";
                 g.latestDate = t.optString("date");
                 map.put(key, g);
             }
-            g.total += t.optDouble("amount");
+            double amt = t.optDouble("amount");
+            boolean isInc = "income".equals(t.optString("type"));
+            String cat = t.optString("category", "Outros");
+            if (isInc) {
+                g.incomeTotal += amt;
+                g.incomeCount++;
+                if (g.incomeCat.isEmpty() && !cat.isEmpty()) g.incomeCat = cat;
+            } else {
+                g.expenseTotal += amt;
+                g.expenseCount++;
+                if (g.expenseCat.isEmpty() && !cat.isEmpty()) g.expenseCat = cat;
+            }
+            g.total = g.incomeTotal - g.expenseTotal;
             g.count++;
             g.items.add(t);
-            if (t.optString("date").compareTo(g.latestDate) > 0) g.latestDate = t.optString("date");
+            String d = t.optString("date");
+            if (d.compareTo(g.latestDate) > 0) {
+                g.latestDate = d;
+                if (!t.optString("desc").isEmpty()) g.desc = t.optString("desc");
+                if (!cat.isEmpty()) g.category = cat;
+                g.defaultType = isInc ? "income" : "expense";
+            }
         }
         List<TxGroup> out = new ArrayList<>(map.values());
         Collections.sort(out, new Comparator<TxGroup>() {
@@ -4057,8 +4091,11 @@ public class Financas extends Activity {
         final LinearLayout listBox = new LinearLayout(this);
         listBox.setOrientation(LinearLayout.VERTICAL);
 
+        final String baseCat = (g.category == null || g.category.isEmpty()) ? "Outros" : g.category;
+        final String incCat = (g.incomeCat == null || g.incomeCat.isEmpty()) ? baseCat : g.incomeCat;
+        final String expCat = (g.expenseCat == null || g.expenseCat.isEmpty()) ? baseCat : g.expenseCat;
         final String[] draftDate = {todayISO()};
-        final boolean isIncGroup = "income".equals(g.type);
+        final String[] draftType = {(g.defaultType != null && !g.defaultType.isEmpty()) ? g.defaultType : (g.expenseCount >= g.incomeCount ? "expense" : "income")};
 
         // Card inline para adicionar novo lançamento diretamente no grupo
         LinearLayout addBox = new LinearLayout(this);
@@ -4072,12 +4109,30 @@ public class Financas extends Activity {
         addHead.setGravity(Gravity.CENTER_VERTICAL);
         TextView ahTitle = makeTitle("Adicionar neste grupo", 13f);
         addHead.addView(ahTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        String metaBadge = (g.category == null || g.category.isEmpty() ? "Outros" : g.category) + " · " + (isIncGroup ? "Receita" : "Despesa");
-        addHead.addView(makeBadge(metaBadge, isIncGroup ? pal.incomeBg : pal.expenseBg, isIncGroup ? pal.income : pal.expense));
+        final TextView metaBadgeView = makeBadge("", pal.expenseBg, pal.expense);
+        addHead.addView(metaBadgeView);
         LinearLayout.LayoutParams ahlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ahlp.bottomMargin = dp(8);
         addBox.addView(addHead, ahlp);
 
+        final TextView typeBtn = makeSelectBtn("income".equals(draftType[0]) ? "Receita" : "Despesa", null);
+        final Runnable syncAddBadge = new Runnable() {
+            @Override public void run() {
+                boolean isInc = "income".equals(draftType[0]);
+                String c = isInc ? incCat : expCat;
+                typeBtn.setText(isInc ? "Receita" : "Despesa");
+                metaBadgeView.setText(c + " · " + (isInc ? "Receita" : "Despesa"));
+                metaBadgeView.setTextColor(isInc ? pal.income : pal.expense);
+                metaBadgeView.setBackground(roundRect(isInc ? pal.incomeBg : pal.expenseBg, dp(99), 0, 0));
+            }
+        };
+        typeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showPicker("Tipo", new String[]{"expense", "income"}, new String[]{"Despesa", "Receita"}, draftType[0], new StrCb() {
+                    @Override public void on(String val) { draftType[0] = val; syncAddBadge.run(); }
+                }, v);
+            }
+        });
         final TextView dateBtn = makeSelectBtn(formatDateBR(draftDate[0]), null);
         dateBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -4098,36 +4153,58 @@ public class Financas extends Activity {
         row.setGravity(Gravity.BOTTOM);
         LinearLayout.LayoutParams f1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         f1.rightMargin = dp(6);
-        row.addView(makeFieldGroup("Data", dateBtn), f1);
-        row.addView(makeFieldGroup("Valor", amtEt), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(makeFieldGroup("Tipo", typeBtn), f1);
+        row.addView(makeFieldGroup("Data", dateBtn), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         addBox.addView(row);
+        View amtGroup = makeFieldGroup("Valor", amtEt);
+        LinearLayout.LayoutParams amtLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        amtLp.topMargin = dp(6);
+        addBox.addView(amtGroup, amtLp);
 
         final Runnable paintList = new Runnable() {
             @Override public void run() {
                 listBox.removeAllViews();
                 List<JSONObject> items = new ArrayList<>();
-                double total = 0;
+                double incTotal = 0, expTotal = 0;
+                int incCount = 0, expCount = 0;
                 String gNorm = normText(g.desc);
                 JSONArray all = arr("transactions");
                 for (int i = 0; i < all.length(); i++) {
                     JSONObject t = all.optJSONObject(i);
                     if (t == null) continue;
-                    if (g.type.equals(t.optString("type")) && gNorm.equals(normText(t.optString("desc")))) {
+                    if (gNorm.equals(normText(t.optString("desc")))) {
                         items.add(t);
-                        total += t.optDouble("amount");
+                        if ("income".equals(t.optString("type"))) {
+                            incTotal += t.optDouble("amount");
+                            incCount++;
+                        } else {
+                            expTotal += t.optDouble("amount");
+                            expCount++;
+                        }
                     }
                 }
                 Collections.sort(items, new Comparator<JSONObject>() {
                     @Override public int compare(JSONObject a, JSONObject b) {
-                        return b.optString("date").compareTo(a.optString("date"));
+                        int cmp = b.optString("date").compareTo(a.optString("date"));
+                        return cmp != 0 ? cmp : Integer.compare(b.optInt("id"), a.optInt("id"));
                     }
                 });
                 if (subRef[0] != null) {
-                    subRef[0].setText(items.size() + " ocorrência" + (items.size() == 1 ? "" : "s") + " · Total " + fmtMoney(total));
+                    if (incCount > 0 && expCount > 0) {
+                        double net = incTotal - expTotal;
+                        String sign = net > 0.004 ? "+" : (net < -0.004 ? "-" : "");
+                        subRef[0].setText(items.size() + " ocorrências (" + incCount + " rec · " + expCount + " desp) · +" + fmtMoney(incTotal) + " / -" + fmtMoney(expTotal) + " · Saldo: " + sign + fmtMoney(Math.abs(net)));
+                    } else if (incCount > 0) {
+                        subRef[0].setText(items.size() + " ocorrência" + (items.size() == 1 ? "" : "s") + " · Receitas: +" + fmtMoney(incTotal));
+                    } else {
+                        subRef[0].setText(items.size() + " ocorrência" + (items.size() == 1 ? "" : "s") + " · Despesas: -" + fmtMoney(expTotal));
+                    }
                 }
                 for (final JSONObject t : items) {
                     boolean isInc = "income".equals(t.optString("type"));
-                    listBox.addView(makeListItem(t.optString("desc"), formatDateBR(t.optString("date")) + " · " + t.optString("category"),
+                    String cat = t.optString("category", "Outros");
+                    if (cat.isEmpty()) cat = "Outros";
+                    listBox.addView(makeListItem(t.optString("desc"), formatDateBR(t.optString("date")) + " · " + cat + " · " + (isInc ? "Receita" : "Despesa"),
                         (isInc ? "+ " : "- ") + fmtMoney(t.optDouble("amount")), isInc ? pal.income : pal.expense, new View.OnClickListener() {
                             @Override public void onClick(View v) { closeModalView(holder[0]); onTxClick(t); }
                         }));
@@ -4139,13 +4216,14 @@ public class Financas extends Activity {
             @Override public void onClick(View v) {
                 double amt = parseAmount(amtEt.getText().toString());
                 if (amt <= 0) { showToast("Informe um valor válido", "cancel"); return; }
+                String chosenCat = "income".equals(draftType[0]) ? incCat : expCat;
                 try {
                     JSONObject nt = new JSONObject();
                     nt.put("id", nextId());
                     nt.put("date", draftDate[0].isEmpty() ? todayISO() : draftDate[0]);
                     nt.put("desc", g.desc);
-                    nt.put("category", g.category == null || g.category.isEmpty() ? "Outros" : g.category);
-                    nt.put("type", g.type);
+                    nt.put("category", chosenCat);
+                    nt.put("type", draftType[0]);
                     nt.put("amount", amt);
                     arr("transactions").put(nt);
                 } catch (JSONException ignored) {}
@@ -4162,8 +4240,9 @@ public class Financas extends Activity {
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         btnLp.topMargin = dp(8);
         addBox.addView(addBtn, btnLp);
+        syncAddBadge.run();
 
-        TextView subTv = makeSub(g.count + " ocorrências · Total " + fmtMoney(g.total));
+        TextView subTv = makeSub("");
         subRef[0] = subTv;
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         subLp.bottomMargin = dp(8);
@@ -4172,7 +4251,7 @@ public class Financas extends Activity {
         body.addView(listBox);
 
         paintList.run();
-        holder[0] = showModal(g.desc, g.category == null || g.category.isEmpty() ? "Outros" : g.category, body, null);
+        holder[0] = showModal(g.desc, baseCat, body, null);
     }
 
     private void onTxClick(final JSONObject t) {
@@ -6782,7 +6861,7 @@ public class Financas extends Activity {
         modCard.addView(makeToggleRow("Mensalidades", "Exibir módulo no menu", getModulesObj().optBoolean("subscriptions", true), new BoolCb() {
             @Override public void on(boolean v) { try { getModulesObj().put("subscriptions", v); } catch (JSONException ignored) {} saveState(); rebuildSidebarContent(); }
         }));
-        modCard.addView(makeToggleRow("Agrupar Lançamentos (BETA)", "Agrupa registros com mesma descrição", groupBeta(), new BoolCb() {
+        modCard.addView(makeToggleRow("Agrupar Lançamentos (BETA)", "Agrupa receitas e despesas com mesma descrição", groupBeta(), new BoolCb() {
             @Override public void on(boolean v) { try { getPrefsObj().put("groupTransactionsBeta", v); } catch (JSONException ignored) {} saveState(); }
         }));
         contentContainer.addView(modCard);

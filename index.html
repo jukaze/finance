@@ -1709,13 +1709,12 @@
     }
     .tx-group-add-row {
       display: grid;
-      grid-template-columns: minmax(120px, 1fr) minmax(110px, 1fr) auto;
+      grid-template-columns: minmax(105px, 1fr) minmax(110px, 1fr) minmax(100px, 1fr) auto;
       gap: 8px;
       align-items: end;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .tx-group-add-row { grid-template-columns: 1fr 1fr; }
-      .tx-group-add-row .btn-primary { grid-column: 1 / -1; }
     }
     .sim-step-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .sim-multi-bar {
@@ -1789,7 +1788,7 @@
           </div>
           <div class="brand-title-wrap">
             <span class="brand-title">Finanças</span>
-            <span class="brand-version">v3.3.2</span>
+            <span class="brand-version">v3.3.3</span>
           </div>
         </div>
         <button type="button" class="sidebar-close" id="btnCloseSidebar" aria-label="Fechar menu"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2180,7 +2179,7 @@
               <div class="card-title">Histórico de Alterações (CHANGELOG.md)</div>
               <div class="card-subtitle">Registro sincronizado entre Android e Web</div>
             </div>
-            <span class="badge purple">v3.3.2</span>
+            <span class="badge purple">v3.3.3</span>
           </div>
           <div class="changelog-box" id="changelogContainer"></div>
         </section>
@@ -2240,7 +2239,7 @@
                 <div class="custom-check" id="chkModSubs"></div>
               </div>
               <div class="toggle-row" id="toggleGroupBeta">
-                <div class="toggle-info"><strong>Agrupar Lançamentos <span class="beta-tag">BETA</span></strong><span>Agrupa itens com mesma descrição no histórico</span></div>
+                <div class="toggle-info"><strong>Agrupar Lançamentos <span class="beta-tag">BETA</span></strong><span>Agrupa receitas e despesas com mesma descrição no histórico</span></div>
                 <div class="custom-check" id="chkGroupBeta"></div>
               </div>
             </div>
@@ -2386,7 +2385,7 @@
       </main>
 
       <footer class="footer-bar">
-        <span>Finanças v3.3.2 · Tema Monokai Pro</span>
+        <span>Finanças v3.3.3 · Tema Monokai Pro</span>
         <span>Armazenamento local offline</span>
       </footer>
     </div>
@@ -2401,7 +2400,7 @@
     <div class="modal-dialog wide">
       <div class="modal-header">
         <div>
-          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.3.2</div>
+          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.3.3</div>
           <div class="card-subtitle">Controle financeiro pessoal, offline e unificado no tema Monokai Pro</div>
         </div>
         <button type="button" class="modal-close" data-close="welcomeModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2572,6 +2571,10 @@
           <span class="badge" id="txGroupAddMeta"></span>
         </div>
         <div class="tx-group-add-row">
+          <div class="field-group">
+            <label>Tipo</label>
+            <button type="button" class="custom-select-btn" id="txGroupTypeBtn"><span id="txGroupTypeLbl">Despesa</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+          </div>
           <div class="field-group">
             <label>Data</label>
             <button type="button" class="custom-select-btn" id="txGroupDateBtn"><span id="txGroupDateLbl">Hoje</span><span class="custom-select-caret"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span></button>
@@ -2887,7 +2890,7 @@
   (function () {
     "use strict";
 
-    const APP_VERSION = "3.3.2";
+    const APP_VERSION = "3.3.3";
     const STORAGE_KEY = "financas_data_v3";
     const WELCOME_KEY = "financas_welcome_seen_v2";
     const PAGE_SIZE = 15;
@@ -2905,6 +2908,15 @@
 
     const CHANGELOG_MD = [
       "# Changelog",
+      "",
+      "## 3.3.3 - 2026-12-31 - 06:19: 4 mudanças",
+      "",
+      "- Grupos de lançamentos agora unificam despesas e receitas (Web e Android)",
+      "  - Agrupamento de Lançamentos (BETA) passa a agrupar registros pela descrição independente do tipo, reunindo receitas e despesas no mesmo grupo com contagem separada e saldo líquido calculado automaticamente",
+      "  - Janela do grupo passa a listar todas as receitas e despesas daquela descrição com totais separados de entradas, saídas e saldo do grupo",
+      "  - Formulário rápido \"Adicionar neste grupo\" ganha seletor de Tipo (`Despesa` ou `Receita`) com categoria e badge atualizados conforme o tipo escolhido",
+      "- Erros/bugs corrigidos nesta versão: 0",
+      "  - Melhoria funcional sincronizada entre Web, Android e documentação",
       "",
       "## 3.3.2 - 2026-12-31 - 06:11: 3 mudanças",
       "",
@@ -5327,13 +5339,45 @@
     function groupTransactions(list) {
       const map = new Map();
       list.forEach((t) => {
-        const key = `${t.type}|${normText(t.desc)}`;
-        if (!map.has(key)) map.set(key, { key, desc: t.desc, type: t.type, category: t.category, total: 0, count: 0, items: [], latestDate: t.date });
+        const key = normText(t.desc);
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            desc: t.desc,
+            category: t.category || "Outros",
+            defaultType: t.type === "income" ? "income" : "expense",
+            incomeCat: "",
+            expenseCat: "",
+            incomeTotal: 0,
+            expenseTotal: 0,
+            incomeCount: 0,
+            expenseCount: 0,
+            total: 0,
+            count: 0,
+            items: [],
+            latestDate: t.date || ""
+          });
+        }
         const g = map.get(key);
-        g.total += t.amount;
+        const amt = Number(t.amount || 0);
+        if (t.type === "income") {
+          g.incomeTotal += amt;
+          g.incomeCount++;
+          if (!g.incomeCat && t.category) g.incomeCat = t.category;
+        } else {
+          g.expenseTotal += amt;
+          g.expenseCount++;
+          if (!g.expenseCat && t.category) g.expenseCat = t.category;
+        }
+        g.total = g.incomeTotal - g.expenseTotal;
         g.count++;
         g.items.push(t);
-        if (t.date > g.latestDate) g.latestDate = t.date;
+        if ((t.date || "") > g.latestDate) {
+          g.latestDate = t.date || "";
+          if (t.desc) g.desc = t.desc;
+          if (t.category) g.category = t.category;
+          g.defaultType = t.type === "income" ? "income" : "expense";
+        }
       });
       return Array.from(map.values()).sort((a, b) => b.latestDate.localeCompare(a.latestDate));
     }
@@ -5381,36 +5425,67 @@
     }
 
     let txGroupDraftDate = todayISO();
+    let txGroupDraftType = "expense";
     let activeTxGroupMeta = null;
 
     function openTxGroupModal(g) {
-      activeTxGroupMeta = { key: g.key, desc: g.desc, category: g.category, type: g.type };
+      activeTxGroupMeta = {
+        key: g.key,
+        desc: g.desc,
+        category: g.category || "Outros",
+        incomeCat: g.incomeCat || g.category || "Outros",
+        expenseCat: g.expenseCat || g.category || "Outros"
+      };
       txGroupDraftDate = todayISO();
+      txGroupDraftType = g.defaultType || (g.expenseCount >= g.incomeCount ? "expense" : "income");
       $("txGroupDateLbl").textContent = formatDateBR(txGroupDraftDate);
       $("txGroupAmount").value = "";
-      $("txGroupAddMeta").textContent = `${g.category || "Outros"} · ${g.type === "income" ? "Receita" : "Despesa"}`;
-      $("txGroupAddMeta").className = "badge " + (g.type === "income" ? "income" : "expense");
+
+      function syncAddMetaUi() {
+        const isInc = txGroupDraftType === "income";
+        const cat = isInc ? activeTxGroupMeta.incomeCat : activeTxGroupMeta.expenseCat;
+        $("txGroupTypeLbl").textContent = isInc ? "Receita" : "Despesa";
+        $("txGroupAddMeta").textContent = `${cat || "Outros"} · ${isInc ? "Receita" : "Despesa"}`;
+        $("txGroupAddMeta").className = "badge " + (isInc ? "income" : "expense");
+      }
 
       function renderGroupList() {
         const keyNorm = normText(activeTxGroupMeta.desc);
         const items = state.transactions
-          .filter((t) => t.type === activeTxGroupMeta.type && normText(t.desc) === keyNorm)
-          .sort((a, b) => b.date.localeCompare(a.date));
-        const total = items.reduce((s, t) => s + t.amount, 0);
+          .filter((t) => normText(t.desc) === keyNorm)
+          .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || b.id - a.id);
+        let incTotal = 0, expTotal = 0, incCount = 0, expCount = 0;
+        items.forEach((t) => {
+          if (t.type === "income") { incTotal += t.amount; incCount++; }
+          else { expTotal += t.amount; expCount++; }
+        });
+        const net = incTotal - expTotal;
         $("txGroupTitle").textContent = activeTxGroupMeta.desc;
-        $("txGroupSub").textContent = `${items.length} ocorrência${items.length === 1 ? "" : "s"} · Total: ${fmtMoney(total)}`;
+        if (incCount > 0 && expCount > 0) {
+          const sign = net > 0.004 ? "+" : (net < -0.004 ? "-" : "");
+          $("txGroupSub").textContent = `${items.length} ocorrências (${incCount} rec · ${expCount} desp) · +${fmtMoney(incTotal)} / -${fmtMoney(expTotal)} · Saldo: ${sign}${fmtMoney(Math.abs(net))}`;
+        } else if (incCount > 0) {
+          $("txGroupSub").textContent = `${items.length} ocorrência${items.length === 1 ? "" : "s"} · Receitas: +${fmtMoney(incTotal)}`;
+        } else {
+          $("txGroupSub").textContent = `${items.length} ocorrência${items.length === 1 ? "" : "s"} · Despesas: -${fmtMoney(expTotal)}`;
+        }
         const list = $("txGroupList");
         list.innerHTML = "";
         items.forEach((t) => {
+          const isInc = t.type === "income";
           const b = document.createElement("button");
           b.type = "button";
           b.className = "compact-item";
-          b.innerHTML = `<div class="compact-main"><div class="compact-title">${esc(t.desc)}</div><div class="compact-meta"><span>${formatDateBR(t.date)}</span><span class="badge">${esc(t.category)}</span></div></div><div class="compact-right"><span class="compact-val tabular ${t.type}">${t.type === "income" ? "+" : "-"} ${fmtMoney(t.amount)}</span></div>`;
+          b.innerHTML = `<div class="compact-main"><div class="compact-title">${esc(t.desc)}</div><div class="compact-meta"><span>${formatDateBR(t.date)}</span><span class="badge">${esc(t.category)}</span><span class="badge ${isInc ? "income" : "expense"}">${isInc ? "Receita" : "Despesa"}</span></div></div><div class="compact-right"><span class="compact-val tabular ${t.type}">${isInc ? "+" : "-"} ${fmtMoney(t.amount)}</span></div>`;
           b.addEventListener("click", () => { closeModal("txGroupModal"); onTxClick(t); });
           list.appendChild(b);
         });
       }
 
+      $("txGroupTypeBtn").onclick = (e) => openPicker("Tipo", [{ value: "expense", label: "Despesa" }, { value: "income", label: "Receita" }], txGroupDraftType, (v) => {
+        txGroupDraftType = v;
+        syncAddMetaUi();
+      }, e.currentTarget);
       $("txGroupDateBtn").onclick = () => openDatePicker(txGroupDraftDate, (iso) => {
         if (iso) { txGroupDraftDate = iso; $("txGroupDateLbl").textContent = formatDateBR(iso); }
       });
@@ -5418,12 +5493,13 @@
         if (!activeTxGroupMeta) return;
         const amt = parseAmount($("txGroupAmount").value);
         if (amt <= 0) { showToast("Informe um valor válido", "cancel"); return; }
+        const cat = (txGroupDraftType === "income" ? activeTxGroupMeta.incomeCat : activeTxGroupMeta.expenseCat) || activeTxGroupMeta.category || "Outros";
         state.transactions.unshift({
           id: nextId(),
           date: txGroupDraftDate || todayISO(),
           desc: activeTxGroupMeta.desc,
-          category: activeTxGroupMeta.category || "Outros",
-          type: activeTxGroupMeta.type,
+          category: cat,
+          type: txGroupDraftType,
           amount: amt
         });
         $("txGroupAmount").value = "";
@@ -5434,6 +5510,7 @@
         renderGroupList();
         showToast("Lançamento adicionado ao grupo");
       };
+      syncAddMetaUi();
       renderGroupList();
       openModal("txGroupModal");
     }
@@ -5532,7 +5609,14 @@
           b.type = "button";
           b.className = "compact-item";
           if (useGroup) {
-            b.innerHTML = `<div class="compact-main"><div class="compact-title">${esc(item.desc)}</div><div class="compact-meta"><span class="badge purple">${item.count}x</span><span>${formatDateBR(item.latestDate)}</span><span class="badge">${esc(item.category)}</span></div></div><div class="compact-right"><span class="compact-val tabular ${item.type}">${item.type === "income" ? "+" : "-"} ${fmtMoney(item.total)}</span><span class="chev" style="display:inline-flex"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span></div>`;
+            const isMixed = item.incomeCount > 0 && item.expenseCount > 0;
+            const net = item.total;
+            const valCls = net > 0.004 ? "income" : (net < -0.004 ? "expense" : "");
+            const valPrefix = net > 0.004 ? "+ " : (net < -0.004 ? "- " : "");
+            const typeBadges = isMixed
+              ? `<span class="badge income">${item.incomeCount} rec</span><span class="badge expense">${item.expenseCount} desp</span>`
+              : "";
+            b.innerHTML = `<div class="compact-main"><div class="compact-title">${esc(item.desc)}</div><div class="compact-meta"><span class="badge purple">${item.count}x</span><span>${formatDateBR(item.latestDate)}</span><span class="badge">${esc(item.category)}</span>${typeBadges}</div></div><div class="compact-right"><span class="compact-val tabular ${valCls}">${valPrefix}${fmtMoney(Math.abs(net))}</span><span class="chev" style="display:inline-flex"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span></div>`;
             b.addEventListener("click", () => item.count === 1 ? onTxClick(item.items[0]) : openTxGroupModal(item));
           } else {
             const isInv = item.source === "cc_invoice";

@@ -56,7 +56,7 @@ O erro `keytool error: java.lang.Exception: Key password must be at least 6 char
 ## Gatilhos de execução
 
 - **Push na branch `main`**: atualiza o GitHub Pages e gera/atualiza a release correspondente à `VERSION_NAME` do `Makefile`.
-- **Push de tag `v*`** (ex.: `v3.3.2`): compila e publica a release com o nome da tag.
+- **Push de tag `v*`** (ex.: `v3.3.3`): compila e publica a release com o nome da tag.
 - **Execução manual (`workflow_dispatch`)**: pode ser disparada diretamente pela aba **Actions**.
 
 ## Como publicar esta pasta `/wiki/` no GitHub Wiki
@@ -74,6 +74,6 @@ git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.wiki.git
 cp wiki/*.md SEU_REPOSITORIO.wiki/
 cd SEU_REPOSITORIO.wiki
 git add .
-git commit -m "Publicar documentação da wiki do Finanças v3.3.2"
+git commit -m "Publicar documentação da wiki do Finanças v3.3.3"
 git push
 ```
