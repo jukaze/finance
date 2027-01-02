@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.4.0 - 2027-01-02 - 04:41: 5 mudanças
+
+- Armazenamento Web migrado para **IndexedDB** com transição segura
+  - Persistência da versão Web substituída de `localStorage` para **IndexedDB** (`financas_db_v1`) com fila de gravação sequencial e fallback automático caso o navegador restrinja o banco
+  - Migração automática sem perda de dados: detecta e importa registros legados (`financas_data_v3` e `financas_welcome_seen_v2`), valida a integridade da gravação em round-trip antes de registrar a migração e preserva a cópia legada até limpeza explícita pelo usuário
+- Ajuste de escala das bandeiras Visa e Mastercard (Web e Android)
+  - Reduzido em 20% o tamanho da logo/bandeira **Visa** e ajustado o enquadramento e a escala da **Mastercard** para equivalência visual entre as duas bandeiras
+- Atualização da documentação (`README.md` e Wiki) com os detalhes do armazenamento em IndexedDB
+- Erros/bugs corrigidos nesta versão: 0
+  - Versão e changelog sincronizados entre Web, Android e documentação
+
 ## 3.3.4 - 2026-12-31 - 06:29: 3 mudanças
 
 - Edição de categoria nos grupos de lançamentos (Web e Android)

@@ -106,7 +106,7 @@ import java.util.Set;
 
 public class Financas extends Activity {
 
-    public static final String APP_VERSION = "3.3.4";
+    public static final String APP_VERSION = "3.4.0";
     public static final String PREFS_NAME = "financas_prefs";
     public static final String DATA_FILE = "financas_data.json";
     public static final String NOTIF_CHANNEL_ID = "financas_reminders";
@@ -138,6 +138,15 @@ public class Financas extends Activity {
 
     private static final String CHANGELOG_MD =
         "# Changelog\n\n" +
+        "## 3.4.0 - 2027-01-02 - 04:41: 5 mudanças\n\n" +
+        "- Armazenamento Web migrado para **IndexedDB** com transição segura\n" +
+        "  - Persistência da versão Web substituída de `localStorage` para **IndexedDB** (`financas_db_v1`) com fila de gravação sequencial e fallback automático caso o navegador restrinja o banco\n" +
+        "  - Migração automática sem perda de dados: detecta e importa registros legados (`financas_data_v3` e `financas_welcome_seen_v2`), valida a integridade da gravação em round-trip antes de registrar a migração e preserva a cópia legada até limpeza explícita pelo usuário\n" +
+        "- Ajuste de escala das bandeiras Visa e Mastercard (Web e Android)\n" +
+        "  - Reduzido em 20% o tamanho da logo/bandeira **Visa** e ajustado o enquadramento e a escala da **Mastercard** para equivalência visual entre as duas bandeiras\n" +
+        "- Atualização da documentação (`README.md` e Wiki) com os detalhes do armazenamento em IndexedDB\n" +
+        "- Erros/bugs corrigidos nesta versão: 0\n" +
+        "  - Versão e changelog sincronizados entre Web, Android e documentação\n\n" +
         "## 3.3.4 - 2026-12-31 - 06:29: 3 mudanças\n\n" +
         "- Edição de categoria nos grupos de lançamentos (Web e Android)\n" +
         "  - Formulário rápido \"Adicionar neste grupo\" passa a contar com campo editável de **Categoria** (pré-preenchido conforme o tipo selecionado e atualizado em tempo real)\n" +
@@ -5166,8 +5175,8 @@ public class Financas extends Activity {
             else if ("caixa".equals(key)) { vbW = 112f; vbH = 27f; }
             else if ("bradesco".equals(key)) { vbW = 35f; vbH = 34f; }
             else if ("picpay".equals(key)) { vbW = 36f; vbH = 32f; }
-            else if ("visa".equals(key)) { vbW = 74f; vbH = 24f; }
-            else if ("mastercard".equals(key)) { vbW = 56f; vbH = 34f; }
+            else if ("visa".equals(key)) { vbW = 74f; vbH = 24f; targetH *= 0.80f; }
+            else if ("mastercard".equals(key)) { vbW = 39f; vbH = 25f; targetH *= 1.10f; }
             else if ("amex".equals(key)) { vbW = 36f; vbH = 36f; }
             else if ("hiper".equals(key)) { vbW = 88f; vbH = 32f; }
 
@@ -5219,6 +5228,8 @@ public class Financas extends Activity {
                 paint.setColor(fg);
                 c.drawPath(getParsedSvgPath("visa", VEC_VISA), paint);
             } else if ("mastercard".equals(key)) {
+                c.save();
+                c.translate(-8.5f, -4.5f);
                 paint.setColor(Color.parseColor("#EB001B"));
                 c.drawCircle(21, 17, 12.5f, paint);
                 paint.setColor(Color.argb(230, 247, 158, 27));
@@ -5229,6 +5240,7 @@ public class Financas extends Activity {
                 c.clipPath(mid);
                 paint.setColor(Color.parseColor("#FF5F00"));
                 c.drawCircle(35, 17, 12.5f, paint);
+                c.restore();
                 c.restore();
             } else if ("amex".equals(key)) {
                 paint.setColor(Color.parseColor("#006FCF"));

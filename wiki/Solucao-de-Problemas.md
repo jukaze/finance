@@ -44,4 +44,4 @@
 
 ## Versão Web não salva ou não abre corretamente via `file://`
 
-- Sirva a pasta por HTTP (`python3 -m http.server 3000` ou `npm run dev`) ou acesse via GitHub Pages (HTTPS). Alguns navegadores isolam ou restringem `localStorage` quando arquivos são abertos diretamente via `file://`.
+- Sirva a pasta por HTTP (`python3 -m http.server 3000` ou `npm run dev`) ou acesse via GitHub Pages (HTTPS). Alguns navegadores isolam ou restringem `IndexedDB` e `localStorage` quando arquivos são abertos diretamente via `file://`.

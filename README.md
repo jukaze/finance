@@ -2,10 +2,10 @@
 
 Aplicativo pessoal de controle financeiro **100% offline**, com visual **Monokai Pro** (Automático, Claro e Escuro) e paridade entre duas versões no mesmo diretório plano:
 
-- **Web (`index.html`)**: arquivo único com HTML, CSS e JavaScript puros, ícones SVG inline e armazenamento local (`localStorage`).
+- **Web (`index.html`)**: arquivo único com HTML, CSS e JavaScript puros, ícones SVG inline e armazenamento local (`IndexedDB`, com migração automática segura do `localStorage`).
 - **Android (`Financas.java`)**: aplicativo nativo em **Java puro** (API 26+, Android 8.0+), sem Gradle, Kotlin, WebView ou bibliotecas externas.
 
-Versão atual: **v3.3.4** (ver [`CHANGELOG.md`](./CHANGELOG.md)) · Documentação completa na **[Wiki](./wiki/Home.md)**.
+Versão atual: **v3.4.0** (ver [`CHANGELOG.md`](./CHANGELOG.md)) · Documentação completa na **[Wiki](./wiki/Home.md)**.
 
 ## Funcionalidades
 

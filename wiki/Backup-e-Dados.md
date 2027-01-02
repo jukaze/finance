@@ -6,10 +6,14 @@ O Finanças mantém todos os dados localmente no dispositivo do usuário, sem ba
 
 | Plataforma | Chave / Arquivo | Mecanismo |
 | --- | --- | --- |
-| Web | `financas_data_v3` | `localStorage` do navegador |
-| Web (boas-vindas) | `financas_welcome_seen_v2` | `localStorage` do navegador |
+| Web | `financas_db_v1` / `kv` (`financas_data_v3`) | `IndexedDB` do navegador (com migração automática do `localStorage`) |
+| Web (boas-vindas) | `financas_db_v1` / `kv` (`financas_welcome_seen_v2`) | `IndexedDB` do navegador (com migração automática do `localStorage`) |
 | Android (dados) | `financas_data.json` | Armazenamento interno privado do app (`getFilesDir()`) |
 | Android (preferências) | `financas_prefs` | `SharedPreferences` privado |
+
+### Migração segura do `localStorage` para `IndexedDB` (Web)
+
+Ao abrir a versão Web pela primeira vez a partir da v3.4.0, o aplicativo verifica automaticamente se existem registros legados em `localStorage` (`financas_data_v3` e `financas_welcome_seen_v2`), grava os dados no banco **IndexedDB** (`financas_db_v1`), confirma a integridade da gravação com leitura de verificação e mantém a cópia legada intacta até uma limpeza explícita em **Apagar Todos os Dados**. Caso o navegador bloqueie ou não suporte `IndexedDB`, há fallback automático para `localStorage`.
 
 ### Backup automático no Android
 
